@@ -38,6 +38,12 @@ The Forge GameTest run passed both analog transmission cases, the torsion spring
 
 On the same server, a 4×5 oak chassis used four Offroad tire mounts and four Create creative motors at 32 RPM. The chassis kept its UUID, tire stacks, and shaft speed through `save-all flush` and restart. It crossed a one-block rise on a stone road, moving from Z=112.50 to Z=190.05 in seven seconds. Run this fixture again with player-controlled steering and the full pack.
 
+The four original Offroad tire meshes rendered in the hotbar and on wheel mounts in the reduced Forge client. That run loaded EntityCulling 1.9.5 and selected `flywheel:instancing` with shaders disabled. [Tire models](https://github.com/AuramMods/Simulated-Project/commit/f9e45c1)
+
+### Full-pack assembly
+
+Two clients joined the copied Auram pack and authenticated over Sable UDP. Leaves Be Gone 8.0.0 initially threw as Sable registered the first plot chunk. Its random block tick container was missing because Sable used the full `LevelChunk` constructor. After initializing the container at Sable's server plot registration, the same physics assembler moved a 184.75-mass craft into a four-chunk plot. The assembled chest retained 17 iron ingots. The ground press converted an iron ingot into an iron sheet with the craft assembled. [Plot chunk fix](https://github.com/AuramMods/Simulated-Project/commit/abd3121)
+
 ## Port the loader and gameplay in dependency order
 
 | Work | Implementation | Demonstrate it |
