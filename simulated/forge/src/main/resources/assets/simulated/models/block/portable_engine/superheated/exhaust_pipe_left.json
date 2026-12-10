@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "simulated:block/custom_break_particles/portable_engine/red",
+    "superheated": "simulated:block/portable_engine/superheated_overlay"
+  },
+  "elements": [
+    {
+      "from": [
+        1.3,
+        8.8,
+        4.4
+      ],
+      "to": [
+        2.9000000000000004,
+        10.5,
+        11.5
+      ],
+      "faces": {
+        "down": {
+          "texture": "#superheated",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#superheated",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#superheated",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#superheated",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#superheated",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#superheated",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

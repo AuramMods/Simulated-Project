@@ -23,8 +23,8 @@ TEXTURES = {
 }
 
 
-def write(name, *parts):
-    write_block(MODELS / f"{name}.json", TEXTURES, parts)
+def write(name, *parts, textures=None):
+    write_block(MODELS / f"{name}.json", TEXTURES | (textures or {}), parts)
 
 
 def cog(y_min, y_max, radius, metal):
@@ -231,6 +231,85 @@ def write_redstone():
     write("redstone_magnet/item", *magnet)
 
 
+def write_portable_engine():
+    materials = {
+        "0": "simulated:block/portable_engine/red",
+        "warm": "simulated:block/portable_engine/heated_overlay",
+        "superheated": "simulated:block/portable_engine/superheated_overlay",
+        "particle": "simulated:block/custom_break_particles/portable_engine/red",
+    }
+    chassis = [
+        box((1, 0, 1), (15, 3, 15), "steel"),
+        box((3, 3, 4), (13, 13, 13), "0"),
+        box((4, 13, 5), (12, 15, 12), "iron"),
+        box((5, 5, 13), (11, 12, 15), "steel"),
+        box((6, 6, 14), (10, 10, 16), "brass"),
+        box((2, 4, 3), (14, 12, 4), "0"),
+    ]
+    for x in (4, 7, 10):
+        chassis.append(box((x, 14, 8), (x + 1.2, 15.4, 11), "steel"))
+    write("portable_engine/block", *chassis, textures=materials)
+
+    def fittings(base, trim, mouth):
+        result = {
+            "hatch_bottom": box((4, 3.4, 2.7), (12, 5.2, 4.0), base),
+            "hatch_top": box((4, 9.3, 2.7), (12, 10.4, 4.0), base),
+            "mouth": box((5.2, 5.2, 12.0), (10.8, 9.5, 12.9), mouth),
+        }
+        for name, x in (("left", 2.1), ("right", 13.9)):
+            result[f"exhaust_pipe_{name}"] = box((x - 0.8, 8.8, 4.4), (x + 0.8, 10.5, 11.5), base)
+            result[f"exhaust_outlet_{name}"] = box((x - 1.0, 8.4, 10.9), (x + 1.0, 10.9, 13), trim)
+        return result
+
+    standard = fittings("iron", "brass", "steel")
+    for prefix, parts in (
+        ("", standard),
+        ("heated/", fittings("warm", "warm", "warm")),
+        ("superheated/", fittings("superheated", "superheated", "superheated")),
+    ):
+        for name, element in parts.items():
+            write(f"portable_engine/{prefix}{name}", element, textures=materials)
+    write("portable_engine/item", *chassis, *standard.values(), textures=materials)
+
+
+def write_docking_connector():
+    base = [box((1, 0, 1), (15, 2.5, 15), "case"), box((3, 2.5, 3), (13, 6, 13), "steel"),
+            box((3.3, 6, 3.3), (12.7, 12.5, 12.7), "steel")]
+    collar = box((4, 3, 4), (12, 13, 12), "iron")
+    probe = [box((6, 4, 6), (10, 15, 10), "steel"), box((4.5, 14, 4.5), (11.5, 16, 11.5), "brass")]
+    write("docking_connector/block", *base, box((6, 3, 1.8), (10, 4.5, 3), "dim"))
+    write("docking_connector/block_powered", *base, box((6, 3, 1.8), (10, 4.5, 3), "signal"))
+    write("docking_connector/main_piston_1", collar)
+    write("docking_connector/main_piston_2", *probe)
+    write("docking_connector/side_piston_1", box((-1.4, -0.5, -1.4), (1.4, 8.5, 1.4), "steel"))
+    write("docking_connector/side_piston_2", box((-0.7, -14, -0.7), (0.7, 0.5, 0.7), "iron"))
+    write("docking_connector/foot", box((-2.7, -1.8, -1.2), (2.7, 0.8, 1.2), "brass"),
+          box((-2.1, -3.6, -0.8), (2.1, -1.8, 0.8), "steel"))
+    write("docking_connector/item", *base, collar, *probe,
+          *(box((x, 12, z), (x + 2, 15, z + 2), "brass")
+            for x in (2, 12) for z in (2, 12)))
+
+
+def write_linked_typewriter():
+    housing = [box((1, 0, 1), (15, 2, 15), "case"),
+               box((2, 2, 2), (14, 6, 9), "steel"),
+               box((2, 2, 9), (14, 4.5, 14), "brass"),
+               box((1, 6, 3), (15, 7, 8), "wood")]
+    dim = box((6, 6.9, 3.2), (10, 7.7, 4.4), "dim")
+    lit = box((6, 6.9, 3.2), (10, 7.7, 4.4), "signal")
+    key = box((-0.7, 0, -0.7), (0.7, 0.8, 0.7), "dial")
+    space = box((-3.8, 0, -0.65), (3.8, 0.8, 0.65), "dial")
+    write("linked_typewriter/block", *housing, dim)
+    write("linked_typewriter/block_powered", *housing, lit)
+    write("linked_typewriter/carriage", box((-6, 0, -1.5), (6, 2.5, 1.5), "iron"),
+          box((-4.8, 2.5, -0.8), (4.8, 4.8, 0.8), "dial"))
+    write("linked_typewriter/key", key)
+    write("linked_typewriter/key_spacebar", space)
+    caps = [box((x - 0.65, y, z - 0.65), (x + 0.65, y + 0.85, z + 0.65), "dial")
+            for y, z, xs in ((5, 10, range(3, 14, 2)), (4, 12, range(2, 15, 2))) for x in xs]
+    write("linked_typewriter/item", *housing, dim, *caps, box((4, 3.6, 13.4), (12, 4.6, 14.6), "dial"))
+
+
 if __name__ == "__main__":
     write_assembler()
     write_steering_wheel()
@@ -241,3 +320,6 @@ if __name__ == "__main__":
     write_receivers()
     write_gauges()
     write_redstone()
+    write_portable_engine()
+    write_docking_connector()
+    write_linked_typewriter()
