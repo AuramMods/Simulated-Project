@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate Auram's flight machinery models using vanilla and Create materials."""
 
-import json
 from pathlib import Path
+
+from minecraft_model_shapes import box, write_block
 
 
 MODELS = (Path(__file__).resolve().parents[1]
@@ -23,25 +24,8 @@ TEXTURES = {
     "0": "minecraft:block/white_wool",
     "particle": "create:block/andesite_casing",
 }
-FACES = ("down", "up", "north", "south", "west", "east")
-
-
-def box(start, end, texture, rotation=None):
-    model = {"from": start, "to": end,
-             "faces": {face: {"texture": "#" + texture, "uv": (0, 0, 16, 16)} for face in FACES}}
-    if rotation is not None:
-        axis, angle = rotation
-        model["rotation"] = {"axis": axis, "angle": angle, "origin": (8, 8, 8)}
-    return model
-
-
 def write(model_name, *parts):
-    path = MODELS / f"{model_name}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
-    materials = {face["texture"][1:] for part in parts for face in part["faces"].values()}
-    textures = {key: value for key, value in TEXTURES.items() if key in materials or key == "particle"}
-    path.write_text(json.dumps({"parent": "minecraft:block/block", "textures": textures,
-                                "elements": parts}, indent=2) + "\n", encoding="utf-8")
+    write_block(MODELS / f"{model_name}.json", TEXTURES, parts)
 
 
 def write_burner():
