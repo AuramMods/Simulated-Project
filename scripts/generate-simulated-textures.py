@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Draw the Simulated Forge texture replacements with Pillow."""
 
+import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw
@@ -136,8 +138,132 @@ def merging_glue():
     save("block/merging_glue/strand", strand)
 
 
+def items():
+    for name, color, incomplete in (
+        ("engine_assembly", "#bb7849", False), ("incomplete_engine_assembly", "#bb7849", True),
+        ("gyroscopic_mechanism", "#74aaa2", False), ("incomplete_gyroscopic_mechanism", "#74aaa2", True),
+    ):
+        tile = Image.new("RGBA", (16, 16))
+        draw = ImageDraw.Draw(tile)
+        draw.rounded_rectangle((2, 3, 13, 13), radius=2, fill="#5d6261", outline="#263136")
+        draw.ellipse((4, 4, 11, 11), fill=color, outline="#333e40")
+        draw.rectangle((6, 6, 9, 9), fill="#e5d5a6")
+        if incomplete:
+            draw.line((1, 12, 14, 12), fill="#d19d58", width=2)
+        else:
+            draw.rectangle((4, 11, 11, 13), fill=color, outline="#39413e")
+        save(f"item/{name}", tile)
+
+    tile = Image.new("RGBA", (16, 16))
+    draw = ImageDraw.Draw(tile)
+    draw.polygon([(2, 2), (11, 2), (14, 5), (14, 13), (2, 13)], fill="#ddcead", outline="#64523f")
+    draw.rectangle((4, 4, 11, 10), fill="#a9bbb3")
+    draw.line((5, 9, 10, 6), fill="#40676a", width=2)
+    draw.line((4, 11, 11, 11), fill="#806b52")
+    save("item/contraption_diagram", tile)
+
+    tile = Image.new("RGBA", (16, 16))
+    draw = ImageDraw.Draw(tile)
+    draw.polygon([(5, 4), (11, 4), (13, 12), (10, 14), (5, 14), (3, 12)], fill="#b97d35", outline="#634530")
+    draw.rectangle((5, 2, 11, 5), fill="#cbab78", outline="#6b5135")
+    draw.rectangle((5, 8, 11, 11), fill="#e9cf9b")
+    draw.point((6, 6), fill="#fff1bc")
+    save("item/honey_glue", tile)
+
+    tile = Image.new("RGBA", (16, 16))
+    draw = ImageDraw.Draw(tile)
+    draw.arc((1, 3, 12, 13), 15, 320, fill="#b18556", width=2)
+    draw.ellipse((8, 6, 14, 12), fill="#d0b075", outline="#594c3e")
+    draw.rectangle((9, 8, 12, 10), fill="#58605a")
+    save("item/rope_coupling", tile)
+
+    tile = Image.new("RGBA", (16, 16))
+    draw = ImageDraw.Draw(tile)
+    draw.line([(5, 14), (11, 12), (5, 10), (11, 8), (5, 6), (11, 4), (5, 2)],
+              fill="#c9a66a", width=2)
+    draw.line((3, 14, 11, 14), fill="#686a63")
+    draw.line((5, 1, 13, 1), fill="#686a63")
+    save("item/spring", tile)
+
+    jar = Image.new("RGBA", (16, 16))
+    surface = ImageDraw.Draw(jar)
+    surface.rounded_rectangle((0, 0, 15, 15), radius=3, fill=(220, 153, 45, 119), outline=(191, 119, 21, 192))
+    surface.line((2, 3, 8, 3), fill=(255, 221, 141, 223), width=2)
+    save("special/honey_glue", jar)
+
+
+def diagrams_and_particles():
+    for name, size in (("small", 16), ("medium", 32), ("large", 48)):
+        cloth = Image.new("RGB", (size * 2, size), "#e7d6b0")
+        draw = ImageDraw.Draw(cloth)
+        draw.rectangle((1, 1, size * 2 - 2, size - 2), outline="#857051")
+        for x in range(4, size * 2 - 3, 4):
+            draw.line((x, 3, x, size - 4), fill="#c4b38b")
+        for y in range(4, size - 3, 4):
+            draw.line((3, y, size * 2 - 4, y), fill="#c4b38b")
+        save(f"entity/diagram_{name}", cloth)
+
+    for prefix, tint in (("magnet", (229, 94, 70)), ("magnet0", (104, 207, 203))):
+        for frame in range(1, 6):
+            tile = Image.new("RGBA", (8, 8))
+            draw = ImageDraw.Draw(tile)
+            radius = 2 + min(2, (frame + 1) // 2)
+            draw.arc((4 - radius, 4 - radius, 3 + radius, 3 + radius),
+                     frame * 34, frame * 34 + 127, fill=(*tint, 245 - 23 * frame))
+            draw.point((4, 3), fill=(*tint, 175 - 16 * frame))
+            save(f"particle/{prefix}{frame}", tile)
+
+    definitions = ROOT.parent / "particles"
+    definitions.mkdir(parents=True, exist_ok=True)
+    for name, textures in (
+        ("auger_indicator", [f"minecraft:glitter_{i}" for i in range(7, -1, -1)]),
+        ("magnet_field", [f"simulated:magnet{i}" for i in range(1, 6)]),
+        ("magnet_field2", [f"simulated:magnet0{i}" for i in range(1, 6)]),
+    ):
+        (definitions / f"{name}.json").write_text(json.dumps({"textures": textures}, indent=2) + "\n")
+
+
+def effect_textures():
+    ridges = Image.new("RGB", (64, 64))
+    for y in range(64):
+        for x in range(64):
+            a, b = math.tau * x / 64, math.tau * y / 64
+            ridge = abs(math.sin(3 * a + 2 * b + 0.65 * math.sin(4 * b)))
+            branches = abs(math.sin(a - 5 * b + 0.55 * math.cos(3 * a)))
+            light = round(20 + 160 * (1 - min(ridge, branches)) ** 3)
+            ridges.putpixel((x, y), (light, light, light))
+    save("effects/cracks", ridges)
+
+    noise = Image.new("L", (32, 32))
+    for y in range(32):
+        for x in range(32):
+            noise.putpixel((x, y), (x * 53 + y * 113 + x * y * 17) & 255)
+    save("effects/dither", noise)
+
+    palettes = {
+        "diagram_palette": [
+            "#3a535b", "#547882", "#6d9e97", "#a5ba9e", "#e4ce92", "#dfa36d", "#b67558", "#895c67",
+            "#334452", "#466a81", "#5c8f9d", "#83b3ac", "#b0c4a3", "#ced3a4", "#e3deaa", "#f7efc4",
+        ],
+        "fire_palette": [
+            "#30171c", "#6c3029", "#9b482e", "#c96636", "#e88b48", "#f7b86d", "#fff1ba",
+            "#18283d", "#27445e", "#3b6d84", "#4b93a5", "#6bb7bd", "#a2d1c2", "#d1f0d8",
+        ],
+    }
+    for name, colors in palettes.items():
+        palette = Image.new("RGB", (len(colors) // 2, 2))
+        palette.putdata([ImageColor.getrgb(color) for color in colors])
+        save(f"effects/{name}", palette)
+    for name, clamp in (("diagram_palette", True), ("dither", False), ("fire_palette", True)):
+        path = ROOT / f"effects/{name}.png.mcmeta"
+        path.write_text(json.dumps({"texture": {"blur": True, "clamp": clamp}}, indent=2) + "\n")
+
+
 if __name__ == "__main__":
     portable_engine()
     fittings()
     tethers_and_springs()
     merging_glue()
+    items()
+    diagrams_and_particles()
+    effect_textures()

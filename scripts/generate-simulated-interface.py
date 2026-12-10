@@ -22,6 +22,11 @@ def save(name, image):
     image.save(path)
 
 
+def write_json(path, contents):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(contents, indent=2) + "\n", encoding="utf-8")
+
+
 def sheet(width=256, height=256):
     canvas = Image.new("RGBA", (width, height))
     return canvas, ImageDraw.Draw(canvas)
@@ -115,9 +120,9 @@ def keyboard():
     canvas, draw = sheet(6, 6)
     draw.rectangle((0, 0, 5, 5), fill="#565c5a", outline=PALE)
     save("sprites/widgets/item_background", canvas)
-    (GUI / "sprites/widgets/item_background.png.mcmeta").write_text(json.dumps({
+    write_json(GUI / "sprites/widgets/item_background.png.mcmeta", {
         "gui": {"scaling": {"type": "nine_slice", "width": 6, "height": 6, "border": 2}},
-    }, indent=2) + "\n")
+    })
 
 
 def icons():
@@ -196,9 +201,9 @@ def banners_and_panels():
         frames.paste(tile, (0, step * 18))
     save("sprites/banner", frames)
     save("sprites/default_banner", frames.crop((0, 0, 162, 18)))
-    (GUI / "sprites/banner.png.mcmeta").write_text(json.dumps({
+    write_json(GUI / "sprites/banner.png.mcmeta", {
         "animation": {"frametime": 5, "width": 162, "height": 18},
-    }, indent=2) + "\n")
+    })
 
     canvas, draw = sheet(16, 16)
     frame(draw, (0, 0, 15, 15), "#485e60")
@@ -213,11 +218,51 @@ def banners_and_panels():
     draw.rectangle((16, 112, 24, 151), fill=TEAL)
     save("linked_remote", canvas)
 
-    atlas = ASSETS / "atlases/gui.json"
-    atlas.parent.mkdir(parents=True, exist_ok=True)
-    atlas.write_text(json.dumps({
+    write_json(ASSETS / "atlases/gui.json", {
         "sources": [{"type": "directory", "source": "gui/sprites", "prefix": ""}],
-    }, indent=2) + "\n")
+    })
+
+
+def inventory_resources():
+    index = ASSETS / "simulated"
+    for key, term, result in (
+        ("docking_port", "docking port", "simulated:docking_connector"),
+        ("glue", "glue", "minecraft:slime_ball"),
+        ("gyro", "gyroscopic", "simulated:gimbal_sensor"),
+        ("sensor", "sensor", "simulated:navigation_table"),
+    ):
+        write_json(index / f"search_aliases/{key}.json", {"term": term, "results": [result]})
+    write_json(index / "sections/simulated.json", {
+        "sprite": "simulated:banner",
+        "only_animate_on_hover": True,
+        "priority": 0,
+        "title": {
+            "text": {"translate": "simulated.simulated_section.simulated"},
+            "background": "#bb34494d",
+            "color": "#fff3d6",
+            "secondary_color": "#d5c7a8",
+        },
+    })
+
+    for key, texture, width, height, cell, rows in (
+        ("doodles", "math_greeble_2", 64, 64, 16, 3),
+        ("equations", "math_greeble_1", 128, 128, 32, 4),
+        ("easter_eggs", "easter_egg_greeble", 64, 128, 16, 5),
+    ):
+        definition = {
+            "texture": f"simulated:textures/gui/{texture}.png",
+            "width": width,
+            "height": height,
+            "slices": [[x, y, cell, 16] for y in range(0, rows * 16, 16) for x in range(0, width, cell)],
+        }
+        if key == "easter_eggs":
+            definition["weight"] = 0.2
+        write_json(index / f"greebles/{key}.json", definition)
+
+    write_json(ASSETS.parent / "minecraft/atlases/blocks.json", {
+        "sources": [{"type": "single", "resource": f"simulated:entity/diagram_{size}"}
+                    for size in ("small", "medium", "large")],
+    })
 
 
 if __name__ == "__main__":
@@ -226,3 +271,4 @@ if __name__ == "__main__":
     icons()
     diagram()
     banners_and_panels()
+    inventory_resources()

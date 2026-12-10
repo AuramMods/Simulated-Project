@@ -1,0 +1,13 @@
+{
+  "sprite": "simulated:banner",
+  "only_animate_on_hover": true,
+  "priority": 0,
+  "title": {
+    "text": {
+      "translate": "simulated.simulated_section.simulated"
+    },
+    "background": "#bb34494d",
+    "color": "#fff3d6",
+    "secondary_color": "#d5c7a8"
+  }
+}
