@@ -12,6 +12,14 @@ WIDTH, HEIGHT = 162, 18
 FRAMES = 8
 
 
+def write_banner(module, sheet):
+    root = ROOT / f"{module}/forge/src/main/resources/assets/{module}/textures/gui/sprites"
+    root.mkdir(parents=True, exist_ok=True)
+    sheet.save(root / "banner.png")
+    metadata = {"animation": {"frametime": 5, "width": WIDTH, "height": HEIGHT}}
+    (root / "banner.png.mcmeta").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+
+
 def offroad_banner():
     sheet = Image.new("RGB", (WIDTH, HEIGHT * FRAMES))
     for frame in range(FRAMES):
@@ -29,12 +37,26 @@ def offroad_banner():
             draw.point((x, 8), fill="#3b453e")
         sheet.paste(tile, (0, frame * HEIGHT))
 
-    root = ROOT / "offroad/forge/src/main/resources/assets/offroad/textures/gui/sprites"
-    root.mkdir(parents=True, exist_ok=True)
-    sheet.save(root / "banner.png")
-    metadata = {"animation": {"frametime": 5, "width": WIDTH, "height": HEIGHT}}
-    (root / "banner.png.mcmeta").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+    write_banner("offroad", sheet)
+
+
+def aeronautics_banner():
+    sheet = Image.new("RGB", (WIDTH, HEIGHT * FRAMES))
+    for frame in range(FRAMES):
+        sky = Image.new("RGB", (WIDTH, HEIGHT), "#365f78")
+        draw = ImageDraw.Draw(sky)
+        draw.rectangle((1, 1, 160, 16), fill="#548ba0", outline="#29495d")
+        draw.line((2, 2, 159, 2), fill="#83b4b6")
+        for x, y, length in ((90, 5, 24), (105, 13, 19), (149, 6, 17), (140, 16, 20)):
+            x += frame - 4
+            draw.rounded_rectangle((x, y, x + length, y + 2), radius=1, fill="#a9d3cd")
+        draw.ellipse((126, 3, 138, 11), fill="#e7c883", outline="#755748")
+        draw.rectangle((130, 12, 134, 14), fill="#69544e")
+        draw.point((132, 13), fill="#b9916d")
+        sheet.paste(sky, (0, frame * HEIGHT))
+    write_banner("aeronautics", sheet)
 
 
 if __name__ == "__main__":
     offroad_banner()
+    aeronautics_banner()
