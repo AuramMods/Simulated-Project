@@ -36,6 +36,8 @@ The reobfuscated bundle started on Forge 47.4.10 with Auram's installed Create 6
 
 The Forge GameTest run passed both analog transmission cases, the torsion spring case, and the swivel bearing case. In a separate dedicated world, an 11×11×11 hollow white envelope with a floor vent, an adjustable burner at redstone signal 15, and a chest holding 17 iron ingots lifted from Y=71.30 to Y=307.98. After `save-all flush` and restart, Sable reported the same craft UUID and mass. The chest still held 17 ingots. Opening a hole in the roof brought the craft back to its platform at Y=71.29 with the inventory intact. This fixture covers lift, persistence, and loss of lift. The flight and renderer cases below still need gameplay checks in Auram.
 
+On the same server, a 4×5 oak chassis used four Offroad tire mounts and four Create creative motors at 32 RPM. The chassis kept its UUID, tire stacks, and shaft speed through `save-all flush` and restart. It crossed a one-block rise on a stone road, moving from Z=112.50 to Z=190.05 in seven seconds. Run this fixture again with player-controlled steering and the full pack.
+
 ## Port the loader and gameplay in dependency order
 
 | Work | Implementation | Demonstrate it |
@@ -58,6 +60,8 @@ Use a copy of the Prism instance with a disposable world. Keep one craft with ex
 | Full Auram | Use the copied pack's complete mod set, AuramCore settings, resource packs, and AuramBliss. Run the stock renderer configuration and repeat with the requested patch. Connect two clients to the matching Auram server. | Run the flight, inventory, save, and restart tests. Operate a Create deployer or press on the ground while the craft moves. Confirm existing pack behavior, shadows, and animation after landing and reconnecting. |
 
 The pack requests Flywheel's `DEFAULT` backend. Its existing log records `flywheel:indirect` falling back to `flywheel:off` with AuramBliss. Keep that log as the comparison for the stock profile. A shader-enabled screenshot alone cannot establish that Flywheel instancing worked.
+
+The stock copy at pack commit `4c367f8c` reported 647 loaded mod entries, entered a disposable world with AuramBliss, and reproduced the `flywheel:off` fallback. In the smaller renderer profile with IrisFLW 2.0.3, the Oculus linker reported four shadow-program attribute conflicts before the port applied the patch's existing lightmap-coordinate rewrite to shadow shaders. With the fix, the same scene linked the IrisFLW main and shadow variants for rotating and oriented models.
 
 Start renderer debugging in `AeroMixinPlugin`, `SodiumWorldRendererMixin`, and `WorldRenderingPhaseMixin`. The reference targets `net.caffeinemc.mods.sodium`. Auram's Embeddium jar contains `me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer`. Inspect the actual draw methods and injection order with Sable and Oculus. Compare the main and shadow passes when rendering a moving body. Keep the vanilla path usable for diagnosis.
 
