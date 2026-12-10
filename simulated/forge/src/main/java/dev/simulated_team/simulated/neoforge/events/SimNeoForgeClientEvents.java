@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.neoforge.events;
 
+import dev.simulated_team.simulated.client.SearchAlias;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterItemBindHandler;
 import dev.simulated_team.simulated.events.SimulatedCommonClientEvents;
 import dev.simulated_team.simulated.index.SimClickInteractions;
@@ -7,6 +8,7 @@ import dev.simulated_team.simulated.index.SimItems;
 import dev.simulated_team.simulated.index.SimKeys;
 import dev.simulated_team.simulated.neoforge.service.SimpleResourceManagerRegistryService;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.world.InteractionResult;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -78,6 +80,11 @@ public class SimNeoForgeClientEvents {
 
 	@SubscribeEvent
 	public static void itemTooltip(final ItemTooltipEvent event) {
+		if (event.getEntity() == null && event.getFlags().isCreative()) {
+			for (final String alias : SearchAlias.getAliases(event.getItemStack())) {
+				event.getToolTip().add(Component.literal(alias));
+			}
+		}
 		SimulatedCommonClientEvents.appendTooltip(event.getItemStack(), event.getFlags(), event.getEntity(), event.getToolTip());
 	}
 

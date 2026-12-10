@@ -10,17 +10,13 @@ import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidType;
-import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-public abstract class AeroFluidType extends FluidType implements IClientFluidTypeExtensions {
+public abstract class AeroFluidType extends FluidType {
 
-    @Override
-    public void initializeClient(final java.util.function.Consumer<IClientFluidTypeExtensions> consumer) {
-        consumer.accept(this);
-    }
 	private Vector3f fogColor;
 	private Supplier<Float> fogDistance;
 	private final ResourceLocation stillTexture;
@@ -46,38 +42,34 @@ public abstract class AeroFluidType extends FluidType implements IClientFluidTyp
 	}
 
 	@Override
-	public @NotNull ResourceLocation getStillTexture() {
-		return this.stillTexture;
-	}
+	public void initializeClient(final Consumer<IClientFluidTypeExtensions> consumer) {
+		consumer.accept(new IClientFluidTypeExtensions() {
+			@Override
+			public ResourceLocation getStillTexture() {
+				return AeroFluidType.this.stillTexture;
+			}
 
-	@Override
-	public @NotNull ResourceLocation getFlowingTexture() {
-		return this.flowingTexture;
-	}
+			@Override
+			public ResourceLocation getFlowingTexture() {
+				return AeroFluidType.this.flowingTexture;
+			}
 
-	@Override
-	public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector3f fluidFogColor) {
-		Vector3f customFogColor = this.getCustomFogColor();
-		return customFogColor == null ? fluidFogColor : customFogColor;
-	}
+			@Override
+			public Vector3f modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance,
+										   float darkenWorldAmount, Vector3f fluidFogColor) {
+				return AeroFluidType.this.fogColor == null ? fluidFogColor : AeroFluidType.this.fogColor;
+			}
 
-	@Override
-	public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick, float nearDistance, float farDistance, FogShape shape) {
-		IClientFluidTypeExtensions.super.modifyFogRender(camera, mode, renderDistance, partialTick, nearDistance, farDistance, shape);
-		float modifier = this.getFogDistanceModifier();
-		float baseWaterFog = 96.0f;
-		if(modifier != 1.0f) {
-			RenderSystem.setShaderFogShape(FogShape.CYLINDER);
-			RenderSystem.setShaderFogStart(-8);
-			RenderSystem.setShaderFogEnd(baseWaterFog * modifier);
-		}
-	}
-
-	public Vector3f getCustomFogColor() {
-		return this.fogColor;
-	}
-
-	public float getFogDistanceModifier() {
-		return this.fogDistance.get();
+			@Override
+			public void modifyFogRender(Camera camera, FogRenderer.FogMode mode, float renderDistance, float partialTick,
+										float nearDistance, float farDistance, FogShape shape) {
+				float modifier = AeroFluidType.this.fogDistance.get();
+				if (modifier != 1.0f) {
+					RenderSystem.setShaderFogShape(FogShape.CYLINDER);
+					RenderSystem.setShaderFogStart(-8);
+					RenderSystem.setShaderFogEnd(96.0f * modifier);
+				}
+			}
+		});
 	}
 }

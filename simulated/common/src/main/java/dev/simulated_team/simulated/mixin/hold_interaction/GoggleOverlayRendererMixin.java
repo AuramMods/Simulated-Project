@@ -16,14 +16,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class GoggleOverlayRendererMixin {
     @Shadow public static int hoverTicks;
 
-    @Inject(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", shift = At.Shift.BEFORE), remap = false)
+    @Inject(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", remap = true), remap = false)
     private static void decrementRenderTicks(final CallbackInfo ci) {
         if (SimClickInteractions.STEERING_WHEEL_MANAGER.isActive()) {
             hoverTicks = Mth.clamp(hoverTicks - 2, 0, 24);
         }
     }
 
-    @WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"), remap = false)
+    @WrapOperation(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", remap = true), remap = false)
     private static float fixPartialTicks(final float value, final float min, final float max, final Operation<Float> original) {
         if (SimClickInteractions.STEERING_WHEEL_MANAGER.isActive()) {
             return Mth.clamp(hoverTicks - Minecraft.getInstance().getDeltaFrameTime(), 0, 24) / 24;
@@ -31,7 +31,7 @@ public class GoggleOverlayRendererMixin {
         return original.call(value, min, max);
     }
 
-    @Inject(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F"), remap = false, cancellable = true)
+    @Inject(method = "renderOverlay", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", remap = true), remap = false, cancellable = true)
     private static void dontRenderTheText(final CallbackInfo ci) {
         if (hoverTicks - Minecraft.getInstance().getDeltaFrameTime() <= 0) {
             ci.cancel();

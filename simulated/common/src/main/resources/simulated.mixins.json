@@ -43,7 +43,6 @@
     "quiet_use.MultiPlayerGameModeMixin",
     "rope.ClientSubLevelContainerMixin",
     "rope.LevelRendererMixin",
-    "search_alias.MinecraftSearchMixin",
     "sounds.SoundEngineMixin",
     "sounds.SoundManagerMixin",
     "throttle_lever.GameRendererMixin",

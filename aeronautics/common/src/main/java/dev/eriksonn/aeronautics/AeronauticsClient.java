@@ -36,11 +36,6 @@ public class AeronauticsClient {
             ClientBalloonEffectRenderer.onRenderLevelStage(stage, matrixStack.last().pose(), projectionMatrix, renderTick);
         });
 
-        VeilEventPlatform.INSTANCE.onVeilRegisterBlockLayers(registry -> {
-            registry.registerBlockLayer(AeroRenderTypes.levitite());
-            registry.registerBlockLayer(AeroRenderTypes.levititeGhosts());
-        });
-
         VeilEventPlatform.INSTANCE.onVeilRegisterFixedBuffers(registry -> {
             registry.registerFixedBuffer(VeilRenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES, AeroRenderTypes.levitite());
             registry.registerFixedBuffer(VeilRenderLevelStageEvent.Stage.AFTER_WEATHER, AeroRenderTypes.levititeGhosts());

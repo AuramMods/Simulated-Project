@@ -7,7 +7,9 @@
   "mixins": [
   ],
   "client": [
-    "BlockRenderDispatcherMixin"
+    "BlockRenderDispatcherMixin",
+    "ForgeRenderTypeStageHandlerMixin",
+    "RenderTypeAccessor"
   ],
   "server": [],
   "injectors": {

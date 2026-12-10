@@ -5,11 +5,8 @@ import dev.eriksonn.aeronautics.events.AeronauticsClientEvents;
 import dev.eriksonn.aeronautics.index.AeroBlocks;
 import dev.eriksonn.aeronautics.index.client.AeroRenderTypes;
 import dev.eriksonn.aeronautics.mixin.levitite.ChunkRenderTypeSetAccessor;
-import dev.eriksonn.aeronautics.neoforge.content.fluids.AeroFluidType;
-import dev.eriksonn.aeronautics.neoforge.index.AeroFluidsNeoForge;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.client.ChunkRenderTypeSet;
@@ -29,17 +26,16 @@ public class AeroNeoForgeClientEvents {
 
         @SubscribeEvent
         public static void clientSetup(final FMLClientSetupEvent event) {
-            fixChunkRenderTypeSet();
-            final ChunkRenderTypeSet set = ChunkRenderTypeSet.of(RenderType.solid(), AeroRenderTypes.levitite(), AeroRenderTypes.levititeGhosts());
-            ItemBlockRenderTypes.setRenderLayer(AeroBlocks.LEVITITE.get(), set);
-            ItemBlockRenderTypes.setRenderLayer(AeroBlocks.PEARLESCENT_LEVITITE.get(), set);
+            event.enqueueWork(() -> {
+                fixChunkRenderTypeSet();
+                final ChunkRenderTypeSet set = ChunkRenderTypeSet.of(RenderType.solid(), AeroRenderTypes.levitite(), AeroRenderTypes.levititeGhosts());
+                ItemBlockRenderTypes.setRenderLayer(AeroBlocks.LEVITITE.get(), set);
+                ItemBlockRenderTypes.setRenderLayer(AeroBlocks.PEARLESCENT_LEVITITE.get(), set);
+            });
         }
 
         /**
-         * Certain mods (like Bookshelf) cause the ChunkRenderTypeSet class in NeoForge to get initialized early,
-         * cementing the chunk render layers inside it. We do this as an unfortunate safety measure to "fix" the
-         * static collections in ChunkRenderTypeSet to include the Levitite layers, if the class is loaded before
-         * us.
+         * Forge can initialize its chunk layer table before Veil registers the extra layers.
          */
         private static void fixChunkRenderTypeSet() {
             final List<RenderType> list = RenderType.chunkBufferLayers();

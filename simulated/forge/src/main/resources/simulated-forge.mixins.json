@@ -6,8 +6,7 @@
   "minVersion": "0.8",
   "client": [
     "diagram.VisualizationManagerImplMixin",
-    "diagram.VisualManagerImplMixin",
-    "tooltip_flag.ClientTooltipFlagMixin"
+    "diagram.VisualManagerImplMixin"
   ],
   "mixins": [
     "harvesters.BlockBreakingTileEntityMixin",
