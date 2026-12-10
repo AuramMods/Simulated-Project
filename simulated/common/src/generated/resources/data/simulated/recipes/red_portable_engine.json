@@ -18,7 +18,7 @@
     "B"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:red_portable_engine"
-  }
+  },
+  "show_notification": true
 }

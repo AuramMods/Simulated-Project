@@ -18,7 +18,7 @@
     "C"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:torsion_spring"
-  }
+  },
+  "show_notification": true
 }

@@ -17,12 +17,15 @@
   "display": {
     "announce_to_chat": false,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.aeronautics.high_fashion.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "aeronautics:aviators_goggles"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.aeronautics.high_fashion"
     }

@@ -1,7 +1,6 @@
 {
   "type": "create:mechanical_crafting",
-  "accept_mirrored": true,
-  "category": "misc",
+  "acceptMirrored": true,
   "key": {
     "A": {
       "item": "create:brass_casing"

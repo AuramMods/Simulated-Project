@@ -15,13 +15,17 @@
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.aeronautics.song_of_the_sky.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "aeronautics:music_disc_cloud_skipper"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.aeronautics.song_of_the_sky"
     }

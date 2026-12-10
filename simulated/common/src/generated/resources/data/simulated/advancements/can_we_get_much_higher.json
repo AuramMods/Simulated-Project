@@ -2,12 +2,14 @@
   "parent": "simulated:no_pressure",
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "simulated:can_we_get_much_higher_builtin"
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.can_we_get_much_higher.desc"
     },
     "frame": "goal",
@@ -15,6 +17,7 @@
     "icon": {
       "item": "simulated:altitude_sensor"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.can_we_get_much_higher"
     }

@@ -1,6 +1,7 @@
 {
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "minecraft:inventory_changed"
     }
   },
@@ -8,9 +9,11 @@
     "announce_to_chat": false,
     "background": "simulated:textures/gui/advancement.png",
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.root.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "simulated:contraption_diagram"
     },

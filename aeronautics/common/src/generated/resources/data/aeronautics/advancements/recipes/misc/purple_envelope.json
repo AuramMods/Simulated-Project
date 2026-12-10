@@ -20,13 +20,14 @@
   },
   "requirements": [
     [
-      "has_the_recipe",
-      "has_ingredient"
+      "has_ingredient",
+      "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
       "aeronautics:purple_envelope"
     ]
-  }
+  },
+  "sends_telemetry_event": false
 }

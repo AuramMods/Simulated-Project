@@ -1,0 +1,82 @@
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath 'org.ow2.asm:asm-commons:9.8' }
+}
+
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+class VeilShadowRemapper extends Remapper {
+    private final Map<String, String> methodNames
+
+    VeilShadowRemapper(Map<String, String> methodNames) {
+        this.methodNames = methodNames
+    }
+
+    @Override
+    String mapMethodName(String owner, String name, String descriptor) {
+        if (name.startsWith('shadow$') && owner.startsWith('foundry/veil/') && owner.contains('/mixin/')) {
+            return methodNames.getOrDefault(name, name)
+        }
+        return name
+    }
+}
+
+def run = tasks.named(project.path == ':all-forge' ? 'runClient' : 'runData', JavaExec).get()
+
+// LegacyForge's dependency remapper preserves Veil's prefixed SRG shadow names.
+// Fix the already deobfuscated copy for named development runs.
+def originalClasspath = files(run.classpathProvider.from.toList())
+def veilName = "Veil-forge-${minecraft_version}-${veil_version}-slim.jar"
+def veilJar = providers.provider { originalClasspath.files.find { it.name == veilName } }
+def mappingFile = obfuscation.srgToNamedMappings.map {
+    new File(it.asFile.parentFile, 'intermediateToNamed.srg')
+}
+def patchedJar = layout.buildDirectory.file("moddev/veil-dev/${veilName}")
+def patchVeil = tasks.register('remapVeilDevShadows') {
+    dependsOn tasks.named('createMinecraftArtifacts')
+    inputs.file(veilJar)
+    inputs.file(mappingFile)
+    outputs.file(patchedJar)
+    doLast {
+        Map<String, String> names = [:]
+        mappingFile.get().eachLine { line ->
+            if (line.startsWith('MD: ')) {
+                def parts = line.split(' ')
+                def srgName = parts[1].tokenize('/').last()
+                def namedName = parts[3].tokenize('/').last()
+                names['shadow$' + srgName] = 'shadow$' + namedName
+            }
+        }
+        def remapper = new VeilShadowRemapper(names)
+        def output = patchedJar.get().asFile
+        output.parentFile.mkdirs()
+        new ZipFile(veilJar.get()).withCloseable { input ->
+            new ZipOutputStream(output.newOutputStream()).withCloseable { archive ->
+                input.entries().each { entry ->
+                    archive.putNextEntry(new ZipEntry(entry.name))
+                    byte[] bytes = input.getInputStream(entry).withCloseable { it.bytes }
+                    if (entry.name.startsWith('foundry/veil/') && entry.name.contains('/mixin/')
+                            && entry.name.endsWith('.class')) {
+                        def reader = new ClassReader(bytes)
+                        def writer = new ClassWriter(reader, 0)
+                        reader.accept(new ClassRemapper(writer, remapper), 0)
+                        bytes = writer.toByteArray()
+                    }
+                    archive.write(bytes)
+                    archive.closeEntry()
+                }
+            }
+        }
+    }
+}
+run.dependsOn(patchVeil)
+run.classpathProvider.setFrom(providers.provider {
+    originalClasspath.files.collect { it.name == veilName ? patchedJar.get().asFile : it }
+})

@@ -15,7 +15,7 @@
     " K "
   ],
   "result": {
-    "count": 1,
     "item": "offroad:tire"
-  }
+  },
+  "show_notification": true
 }

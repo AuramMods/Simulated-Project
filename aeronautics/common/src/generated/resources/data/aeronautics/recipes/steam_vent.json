@@ -14,7 +14,7 @@
     "C"
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:steam_vent"
-  }
+  },
+  "show_notification": true
 }

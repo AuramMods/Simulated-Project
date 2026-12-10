@@ -4,14 +4,13 @@
   "group": "aeronautics:envelope",
   "ingredients": [
     {
-      "tag": "forge:dyes/red"
+      "tag": "c:dyes/red"
     },
     {
       "tag": "aeronautics:shaftless_envelope"
     }
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:red_envelope"
   }
 }

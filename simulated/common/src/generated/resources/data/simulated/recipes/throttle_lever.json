@@ -14,7 +14,7 @@
     "B"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:throttle_lever"
-  }
+  },
+  "show_notification": true
 }

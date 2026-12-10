@@ -21,7 +21,7 @@
     "ARA"
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:adjustable_burner"
-  }
+  },
+  "show_notification": true
 }

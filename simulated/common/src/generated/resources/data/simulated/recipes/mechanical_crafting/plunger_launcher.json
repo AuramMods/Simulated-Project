@@ -1,7 +1,6 @@
 {
   "type": "create:mechanical_crafting",
-  "accept_mirrored": true,
-  "category": "misc",
+  "acceptMirrored": true,
   "key": {
     "A": {
       "item": "create:andesite_alloy"
@@ -28,7 +27,6 @@
     "CC P"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:plunger_launcher"
   }
 }

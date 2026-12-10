@@ -4,14 +4,13 @@
   "group": "aeronautics:envelope",
   "ingredients": [
     {
-      "tag": "forge:dyes/orange"
+      "tag": "c:dyes/orange"
     },
     {
       "tag": "aeronautics:shaftless_envelope"
     }
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:orange_envelope"
   }
 }

@@ -4,14 +4,13 @@
   "group": "aeronautics:envelope",
   "ingredients": [
     {
-      "tag": "forge:dyes/light_blue"
+      "tag": "c:dyes/light_blue"
     },
     {
       "tag": "aeronautics:shaftless_envelope"
     }
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:light_blue_envelope"
   }
 }

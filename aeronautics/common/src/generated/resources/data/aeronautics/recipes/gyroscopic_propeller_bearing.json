@@ -18,7 +18,7 @@
     " B "
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:gyroscopic_propeller_bearing"
-  }
+  },
+  "show_notification": true
 }

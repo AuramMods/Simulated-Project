@@ -20,13 +20,14 @@
   },
   "requirements": [
     [
-      "has_the_recipe",
-      "has_ingredient"
+      "has_ingredient",
+      "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
       "simulated:auger_shaft_from_auger_cogwheel"
     ]
-  }
+  },
+  "sends_telemetry_event": false
 }

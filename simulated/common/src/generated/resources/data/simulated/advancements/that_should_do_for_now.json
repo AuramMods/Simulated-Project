@@ -2,12 +2,14 @@
   "parent": "simulated:steamless_engine",
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "simulated:that_should_do_for_now_builtin"
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.that_should_do_for_now.desc"
     },
     "frame": "goal",
@@ -15,6 +17,7 @@
     "icon": {
       "item": "simulated:red_portable_engine"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.that_should_do_for_now"
     }

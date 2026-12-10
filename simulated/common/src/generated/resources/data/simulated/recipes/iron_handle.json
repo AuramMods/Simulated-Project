@@ -14,7 +14,7 @@
     "A"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:iron_handle"
-  }
+  },
+  "show_notification": true
 }

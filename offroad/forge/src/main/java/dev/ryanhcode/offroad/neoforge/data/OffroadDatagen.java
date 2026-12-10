@@ -1,9 +1,8 @@
 package dev.ryanhcode.offroad.neoforge.data;
 
-import dev.ryanhcode.offroad.Offroad;
+import dev.ryanhcode.offroad.data.OffroadTags;
 import dev.ryanhcode.offroad.index.OffroadAdvancements;
 import dev.ryanhcode.offroad.index.OffroadSoundEvents;
-import dev.ryanhcode.offroad.index.OffroadTags;
 import dev.ryanhcode.offroad.neoforge.index.OffroadSoundEventsNeoForge;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;

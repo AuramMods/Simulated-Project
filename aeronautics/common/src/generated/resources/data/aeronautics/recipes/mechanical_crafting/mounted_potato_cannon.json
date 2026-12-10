@@ -1,7 +1,6 @@
 {
   "type": "create:mechanical_crafting",
-  "accept_mirrored": true,
-  "category": "misc",
+  "acceptMirrored": true,
   "key": {
     "C": {
       "item": "create:cogwheel"
@@ -25,7 +24,6 @@
     "SR  "
   ],
   "result": {
-    "count": 1,
     "item": "aeronautics:mounted_potato_cannon"
   }
 }

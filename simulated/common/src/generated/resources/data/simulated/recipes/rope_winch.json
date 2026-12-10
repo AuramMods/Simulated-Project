@@ -18,7 +18,7 @@
     "S"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:rope_winch"
-  }
+  },
+  "show_notification": true
 }

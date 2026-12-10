@@ -15,13 +15,17 @@
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.convoluted_circumvolutions.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "simulated:gyroscopic_mechanism"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.convoluted_circumvolutions"
     }

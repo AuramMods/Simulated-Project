@@ -2,12 +2,14 @@
   "parent": "simulated:get_a_grip",
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "simulated:i_paid_for_the_whole_typewriter_builtin"
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.i_paid_for_the_whole_typewriter.desc"
     },
     "frame": "goal",
@@ -15,6 +17,7 @@
     "icon": {
       "item": "simulated:linked_typewriter"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.i_paid_for_the_whole_typewriter"
     }

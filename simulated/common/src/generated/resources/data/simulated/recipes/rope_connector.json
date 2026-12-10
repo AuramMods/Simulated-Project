@@ -14,7 +14,7 @@
     "S"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:rope_connector"
-  }
+  },
+  "show_notification": true
 }

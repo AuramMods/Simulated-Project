@@ -18,7 +18,7 @@
     "A"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:velocity_sensor"
-  }
+  },
+  "show_notification": true
 }

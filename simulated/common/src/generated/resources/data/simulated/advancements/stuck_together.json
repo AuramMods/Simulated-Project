@@ -17,12 +17,16 @@
   "display": {
     "announce_to_chat": false,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.stuck_together.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
-      "item": "simulated:plunger_launcher"
+      "item": "simulated:plunger_launcher",
+      "nbt": "{Damage:0}"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.stuck_together"
     }

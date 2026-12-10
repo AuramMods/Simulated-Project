@@ -14,13 +14,17 @@
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.thataway.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "simulated:navigation_table"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.thataway"
     }

@@ -18,7 +18,7 @@
     "C"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:laser_pointer"
-  }
+  },
+  "show_notification": true
 }

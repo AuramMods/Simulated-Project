@@ -24,7 +24,7 @@
     "SSS"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:redstone_inductor"
-  }
+  },
+  "show_notification": true
 }

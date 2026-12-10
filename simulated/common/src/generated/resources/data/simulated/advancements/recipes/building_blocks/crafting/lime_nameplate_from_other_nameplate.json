@@ -20,13 +20,14 @@
   },
   "requirements": [
     [
-      "has_the_recipe",
-      "has_nameplate"
+      "has_nameplate",
+      "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
       "simulated:crafting/lime_nameplate_from_other_nameplate"
     ]
-  }
+  },
+  "sends_telemetry_event": false
 }

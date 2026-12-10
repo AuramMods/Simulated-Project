@@ -49,3 +49,5 @@ tasks.register('runDataAll') {
     group = 'mod development'
     dependsOn modules.collect { ":${it}:forge:runData" }
 }
+
+apply from: rootProject.file('gradle/veil-development.gradle')

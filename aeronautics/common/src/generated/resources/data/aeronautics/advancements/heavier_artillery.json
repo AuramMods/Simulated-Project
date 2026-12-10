@@ -2,18 +2,22 @@
   "parent": "aeronautics:root",
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "aeronautics:heavier_artillery_builtin"
     }
   },
   "display": {
     "announce_to_chat": false,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.aeronautics.heavier_artillery.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "aeronautics:mounted_potato_cannon"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.aeronautics.heavier_artillery"
     }

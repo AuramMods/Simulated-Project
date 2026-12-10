@@ -2,12 +2,14 @@
   "parent": "simulated:applied_kinematics",
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "simulated:call_of_the_void_builtin"
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.call_of_the_void.desc"
     },
     "frame": "goal",
@@ -15,6 +17,7 @@
     "icon": {
       "item": "minecraft:end_portal_frame"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.call_of_the_void"
     }

@@ -1,7 +1,6 @@
 {
   "type": "create:mechanical_crafting",
-  "accept_mirrored": true,
-  "category": "misc",
+  "acceptMirrored": true,
   "key": {
     "B": {
       "tag": "minecraft:buttons"
@@ -22,7 +21,6 @@
     " GPG "
   ],
   "result": {
-    "count": 1,
     "item": "simulated:linked_typewriter"
   }
 }

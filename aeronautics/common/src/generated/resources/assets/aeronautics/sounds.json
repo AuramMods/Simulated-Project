@@ -107,7 +107,7 @@
     "sounds": [
       {
         "type": "event",
-        "name": "minecraft:entity.wind_charge.wind_burst",
+        "name": "minecraft:entity.firework_rocket.blast",
         "pitch": 0.3,
         "volume": 0.5
       }

@@ -2,17 +2,22 @@
   "parent": "aeronautics:head_in_the_clouds",
   "criteria": {
     "0": {
+      "conditions": {},
       "trigger": "aeronautics:unidentified_floating_object_builtin"
     }
   },
   "display": {
+    "announce_to_chat": true,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.aeronautics.unidentified_floating_object.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "aeronautics:levitite"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.aeronautics.unidentified_floating_object"
     }

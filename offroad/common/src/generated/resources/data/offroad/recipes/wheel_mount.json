@@ -18,7 +18,7 @@
     "P"
   ],
   "result": {
-    "count": 1,
     "item": "offroad:wheel_mount"
-  }
+  },
+  "show_notification": true
 }

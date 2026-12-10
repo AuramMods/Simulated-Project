@@ -18,7 +18,7 @@
     "ARA"
   ],
   "result": {
-    "count": 1,
     "item": "simulated:physics_assembler"
-  }
+  },
+  "show_notification": true
 }

@@ -16,12 +16,15 @@
   "display": {
     "announce_to_chat": false,
     "description": {
-      "color": "#DBA213",
+      "color": "#FFDBA213",
       "translate": "advancement.simulated.no_pressure.desc"
     },
+    "frame": "task",
+    "hidden": false,
     "icon": {
       "item": "simulated:altitude_sensor"
     },
+    "show_toast": true,
     "title": {
       "translate": "advancement.simulated.no_pressure"
     }

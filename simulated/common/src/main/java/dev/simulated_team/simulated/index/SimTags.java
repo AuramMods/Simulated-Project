@@ -1,6 +1,5 @@
 package dev.simulated_team.simulated.index;
 
-import com.simibubi.create.AllItems;
 import com.simibubi.create.AllTags;
 import com.simibubi.create.foundation.data.TagGen;
 import com.tterrag.registrate.providers.ProviderType;
@@ -99,8 +98,7 @@ public class SimTags {
             prov.tag(ROTATE_WITH_NAV_ARROW)
                     .addOptional(ResourceLocation.fromNamespaceAndPath("explorerscompass", "explorerscompass"));
             prov.tag(DESTROYS_ROPE)
-                    .add(SHEARS)
-                    .add(AllItems.WRENCH.asItem());
+                    .add(SHEARS);
             prov.tag(MERGING_GLUE)
                     .addTag(SLIME_BALLS);
             prov.tag(LASER_POINTER_LENS)
@@ -108,7 +106,7 @@ public class SimTags {
             prov.tag(LASER_POINTER_RAINBOW)
                     .add(NETHER_STAR);
             prov.tag(SPRING_ADJUSTER)
-                    .add(AllItems.IRON_SHEET.asItem());
+                    .add(SimItems.SPRING.asItem());
         }
     }
 
