@@ -310,6 +310,118 @@ def write_linked_typewriter():
     write("linked_typewriter/item", *housing, dim, *caps, box((4, 3.6, 13.4), (12, 4.6, 14.6), "dial"))
 
 
+def write_auger():
+    core = box((6, 0, 6), (10, 16, 10), "steel")
+    flight = []
+    # The auger flight climbs one step for each eighth of a turn.
+    for quarter, (x, z, right, back) in enumerate((
+        (1.5, 6.5, 8.5, 9.5), (6.5, 1.5, 9.5, 8.5),
+        (7.5, 6.5, 14.5, 9.5), (6.5, 7.5, 9.5, 14.5),
+    )):
+        for step, rotation in ((0, None), (1, ("y", -45))):
+            y = 0.7 + (quarter * 2 + step) * 1.8
+            flight.append(box((x, y, z), (right, y + 2.4, back), "iron", rotation))
+    chuck = box((4, 0, 4), (12, 2, 12), "brass")
+    shroud = [box((x, 0, z), (x + 2, 16, z + 2), "case") for x in (0, 14) for z in (0, 14)]
+    write("auger_shaft/axis_y", core, chuck, *flight)
+    write("auger_shaft/axis_y_encased", core, chuck, *flight, *shroud)
+    write("auger_shaft/cog_axis_y", core, *cog(11, 14, 7, "steel"))
+    write("auger_shaft/cog", core, *cog(2, 5, 9, "brass"))
+    write("auger_shaft/block", core, chuck, *flight, *shroud)
+    write("auger_shaft/item", core, chuck, *flight)
+    write("auger_cog/item", core, *cog(2, 5, 8, "brass"))
+    ends = {
+        "x": [box((0, 14, 0), (2, 16, 16), "iron"), box((14, 14, 0), (16, 16, 16), "iron")],
+        "y": [box((4, 14, 4), (12, 16, 12), "iron")],
+        "z": [box((0, 14, 0), (16, 16, 2), "iron"), box((0, 14, 14), (16, 16, 16), "iron")],
+    }
+    for axis, parts in ends.items():
+        write(f"auger_shaft/bracket_top_{axis}", *parts)
+    write("auger_shaft/connection_top", box((4, 14, 4), (12, 16, 12), "brass"))
+    for state, material in (("off", "dim"), ("on", "signal")):
+        write(f"auger_shaft/redstone_top_{state}", box((1, 12.2, 1), (15, 14, 15), material))
+
+
+def write_directional_gearshift():
+    barrel = [box((4, 3, 4), (12, 13, 12), "steel"),
+              box((4, 3.5, 2), (12, 12.5, 14), "iron", ("x", 45))]
+    axle = box((6.8, 7.8, 6.8), (9.2, 13, 9.2), "brass")
+    write("directional_gearshift/barrel", *barrel)
+    write("directional_gearshift/barrel_shaft", axle)
+    for orientation in ("horizontal", "vertical"):
+        horizontal = orientation == "horizontal"
+        plates = ([box((0, y, 0), (16, y + 3, 16), "case") for y in (0, 13)] if horizontal
+                  else [box((x, 0, 0), (x + 3, 16, 16), "case") for x in (0, 13)])
+        write(f"directional_gearshift/{orientation}/middle", *plates)
+        for name, z in (("left", 14), ("right", 0)):
+            start = (0, 2, z) if horizontal else (2, 0, z)
+            end = (16, 14, z + 2) if horizontal else (14, 16, z + 2)
+            plate = box(start, end, "steel")
+            for state, light in (("", "dim"), ("_powered", "signal")):
+                lamps = [box((x, 7, z), (x + 2, 9, z + 2.1), light) for x in (5, 9)]
+                write(f"directional_gearshift/{orientation}/{name}{state}", plate, *lamps)
+        if horizontal:
+            write("directional_gearshift/item", *plates, *barrel, axle)
+
+
+def write_absorber():
+    mount = box((0, 0, 0), (16, 4, 16), "case")
+    indicator = box((4, 1, 0), (12, 2.5, 0.5), "dim")
+    arm = [box((x, -1.4, 2), (x + 2, 1.4, 14), "brass") for x in (2, 12)]
+    hat = [box((1, 0, 1), (15, 2.5, 15), "steel"),
+           box((3, -4, 3), (13, 0, 13), "iron")]
+    sponge = {
+        "dry": "minecraft:block/sponge",
+        "wet": "minecraft:block/wet_sponge",
+    }
+    write("absorber/block", mount, indicator)
+    write("absorber/block_powered", mount, box((4, 1, 0), (12, 2.5, 0.5), "signal"))
+    write("absorber/arm", *arm)
+    write("absorber/hat", *hat)
+    write("absorber/pivot", box((0, -1, 7), (16, 1, 9), "steel"))
+    for moisture in sponge:
+        write(f"absorber/sponge_{moisture}", box((2, 0, 2), (14, 8.5, 14), moisture), textures=sponge)
+    write("absorber/item", mount, indicator, box((1.5, 4, 1.5), (14.5, 12.5, 14.5), "dry"),
+          box((2, 12.5, 2), (14, 15, 14), "steel"), textures=sponge)
+
+
+def write_rope_parts():
+    materials = {"twine": "minecraft:block/oak_planks", "particle": "minecraft:block/oak_planks"}
+    write("rope/rope", box((7, 0, 7), (9, 16, 9), "twine"), textures=materials)
+    write("rope/knot", box((6.25, 6.25, 6.25), (9.75, 9.75, 9.75), "twine"), textures=materials)
+    housing = [box((2, 2, 4), (14, 14, 6), "steel"),
+               box((4, 4, 1), (12, 12, 4), "iron"), box((6, 6, -2), (10, 10, 2), "brass")]
+    write("rope_connector/block_horizontal", *housing)
+    write("rope_connector/block_vertical", *housing)
+    write("rope_connector/knot", box((5, 5, 6), (11, 11, 10), "twine"), textures=materials)
+    write("rope_connector/item", box((3, 0, 3), (13, 2, 13), "steel"),
+          box((4, 2, 4), (12, 5, 12), "iron"), box((6, 5, 6), (10, 7, 10), "brass"))
+
+    floor = box((1, 2, 1), (15, 4, 14), "case")
+    case = [box((x, 4, 2), (x + 2, 14, 13), "steel") for x in (1, 13)]
+    windings = [box((x, 4, 4), (x + 1.4, 12, 12), "twine", ("x", 45)) for x in (4, 6, 8, 10)]
+    spindle = box((0, 6, 6), (16, 10, 10), "iron")
+    write("rope_winch/block_horizontal", floor, *case)
+    write("rope_winch/block_vertical", box((2, 0, 1), (14, 2, 14), "case"), *case)
+    write("rope_winch/rope_coil", *windings, textures=materials)
+    write("rope_winch/shaft", spindle)
+    write("rope_winch/item", floor, *case, *windings, spindle, textures=materials)
+
+
+def write_throttle_lever():
+    base = box((3.5, -1.5, 3), (12.5, 3, 13), "case")
+    rack = [box((x, 2, 4), (x + 1.2, 5, 12), "brass") for x in (4, 10.8)]
+    rod = box((7.25, 0, 6.8), (8.75, 18.5, 9.2), "iron")
+    grip = box((6.75, 17, 5.5), (9.25, 20.5, 10.5), "wood")
+    latch = box((7.7, 16.5, 9.6), (8.3, 20, 11.3), "brass")
+    diode = box((6, 2.8, 3), (10, 3.4, 4), "signal")
+    write("throttle_lever/block", base, *rack)
+    write("throttle_lever/handle", rod, grip)
+    write("throttle_lever/button", latch)
+    write("throttle_lever/diode", diode)
+    write("throttle_lever/item", base, *rack, diode, rod, grip, latch)
+
+
 if __name__ == "__main__":
     write_assembler()
     write_steering_wheel()
@@ -323,3 +435,8 @@ if __name__ == "__main__":
     write_portable_engine()
     write_docking_connector()
     write_linked_typewriter()
+    write_auger()
+    write_directional_gearshift()
+    write_absorber()
+    write_rope_parts()
+    write_throttle_lever()
