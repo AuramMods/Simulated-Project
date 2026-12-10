@@ -12,12 +12,14 @@ public class AeroMixinPlugin implements IMixinConfigPlugin {
     private boolean sodiumPresent;
     private boolean irisPresent;
     private boolean irisFlywheelPresent;
+    private boolean modernFixPresent;
 
     @Override
     public void onLoad(final String mixinPackage) {
         this.sodiumPresent = LoadingModList.get().getModFileById("embeddium") != null;
         this.irisPresent = LoadingModList.get().getModFileById("oculus") != null;
         this.irisFlywheelPresent = LoadingModList.get().getModFileById("irisflw") != null;
+        this.modernFixPresent = LoadingModList.get().getModFileById("modernfix") != null;
     }
 
     @Override
@@ -41,6 +43,10 @@ public class AeroMixinPlugin implements IMixinConfigPlugin {
 
         if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.render.iris.")) {
             return this.irisPresent;
+        }
+
+        if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.render.modernfix.")) {
+            return this.modernFixPresent;
         }
 
         return true;

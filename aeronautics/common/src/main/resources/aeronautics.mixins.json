@@ -35,6 +35,7 @@
     "levitite.VanillaChunkedSubLevelRenderDataMixin",
     "render.iris.WorldRenderingPhaseMixin",
     "render.irisflw.GlslTransformerVertPatcherMixin",
+    "render.modernfix.PackResourcesCacheNodeMixin",
     "render.sodium.DefaultMaterialsMixin",
     "render.sodium.SodiumWorldRendererMixin",
     "render.vanilla.LevelRendererMixin"
