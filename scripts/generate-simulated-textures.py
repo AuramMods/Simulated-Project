@@ -105,11 +105,11 @@ def tethers_and_springs():
     strip.paste(coil, (0, 16))
     save("block/rope_winch/winch_coil_scroll", strip)
 
-    ribbon = Image.new("RGBA", (16, 16))
+    ribbon = Image.new("RGB", (16, 16), "#83603f")
     draw_rope = ImageDraw.Draw(ribbon)
-    draw_rope.rectangle((5, 0, 10, 15), fill="#83603f")
-    for y in (1, 5, 9, 13):
-        draw_rope.line((5, y, 10, y + 2), fill="#c5a276", width=2)
+    for y in range(-8, 16, 4):
+        draw_rope.line((0, y, 15, y + 7), fill="#bc9768", width=2)
+        draw_rope.line((0, y + 2, 15, y + 9), fill="#6d4d30")
     save("block/rope_particle", ribbon)
 
     for name, size, dark, light in (

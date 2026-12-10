@@ -83,14 +83,6 @@ processResources {
         filter { line -> line.replace('"loader": "neoforge:obj"', '"loader": "forge:obj"') }
     }
 
-    filesMatching('assets/simulated/pinwheel/shaders/program/rope/rope.vsh') {
-        filter { line -> line == '#include veil:light'
-                ? '#include veil:light\n#include simulated:block_light' : line }
-    }
-    filesMatching('assets/simulated/pinwheel/shaders/program/end_sea.vsh') {
-        filter { line -> line == '#veil:buffer veil:camera VeilCamera' ? '#include veil:camera' : line }
-    }
-
     // When a generated resource doubles as a checked-in template, keep the
     // authored version. Cross-module resources stay in separate Forge packs.
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
