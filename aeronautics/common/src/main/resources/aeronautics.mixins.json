@@ -34,6 +34,7 @@
     "levitite.TerrainParticleMixin",
     "levitite.VanillaChunkedSubLevelRenderDataMixin",
     "render.iris.WorldRenderingPhaseMixin",
+    "render.irisflw.GlslTransformerVertPatcherMixin",
     "render.sodium.DefaultMaterialsMixin",
     "render.sodium.SodiumWorldRendererMixin",
     "render.vanilla.LevelRendererMixin"

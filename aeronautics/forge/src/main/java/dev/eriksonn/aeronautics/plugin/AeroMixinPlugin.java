@@ -11,11 +11,13 @@ import java.util.Set;
 public class AeroMixinPlugin implements IMixinConfigPlugin {
     private boolean sodiumPresent;
     private boolean irisPresent;
+    private boolean irisFlywheelPresent;
 
     @Override
     public void onLoad(final String mixinPackage) {
         this.sodiumPresent = LoadingModList.get().getModFileById("embeddium") != null;
         this.irisPresent = LoadingModList.get().getModFileById("oculus") != null;
+        this.irisFlywheelPresent = LoadingModList.get().getModFileById("irisflw") != null;
     }
 
     @Override
@@ -33,7 +35,11 @@ public class AeroMixinPlugin implements IMixinConfigPlugin {
             return this.sodiumPresent;
         }
 
-        if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.render.iris")) {
+        if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.render.irisflw.")) {
+            return this.irisPresent && this.irisFlywheelPresent;
+        }
+
+        if (mixinClassName.startsWith("dev.eriksonn.aeronautics.mixin.render.iris.")) {
             return this.irisPresent;
         }
 
