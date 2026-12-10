@@ -30,6 +30,12 @@ AuramCore 1.0.319 includes `WindmillWeatherMixin`, `DeployerWorkMixin`, `PressWo
 
 On Apple Silicon, the Sable `2.0.5-port.1` jar built from the pinned source loaded its ARM64 Rapier library on Forge 47.4.10 under Java 17.0.17. The server used Auram's Create 6.0.8 jar and Veil 1.0.0.296. In a disposable world, place an obsidian platform at Y=64 and assemble a 2×2×2 stone body from Y=75 with `sable assemble area`. Use `sable forceload add @e` to keep the body loaded. Run `sable info @e` before and after `save-all flush`, shutdown, and restart. The test preserved body UUID `d2f6c30a-5579-4788-a344-72a730adf3b9`, mass 16.0, and resting Y=65.9974. The Sable jar tested had SHA-256 `6be1184f6db8e7f901a12f9041d4918536e34a09ed43fe49176f303a0c5ddf29`.
 
+### Forge bundle smoke test
+
+The reobfuscated bundle started on Forge 47.4.10 with Auram's installed Create 6.0.8 jar, the Sable jar above, and `Veil-forge-1.20.1-1.0.0.296-slim.jar`. Veil Slim has SHA-256 `296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492`. Sable supplies Molang Compiler 3.1.1.19 and MixinExtras 0.5.3 through Forge Jar-in-Jar. The full Veil artifact also contains Molang classes, which causes a split-package error with this Sable build.
+
+The Forge GameTest run passed both analog transmission cases, the torsion spring case, and the swivel bearing case. In a separate dedicated world, an 11×11×11 hollow white envelope with a floor vent, an adjustable burner at redstone signal 15, and a chest holding 17 iron ingots lifted from Y=71.30 to Y=307.98. After `save-all flush` and restart, Sable reported the same craft UUID and mass. The chest still held 17 ingots. Opening a hole in the roof brought the craft back to its platform at Y=71.29 with the inventory intact. This fixture covers lift, persistence, and loss of lift. The flight and renderer cases below still need gameplay checks in Auram.
+
 ## Port the loader and gameplay in dependency order
 
 | Work | Implementation | Demonstrate it |
