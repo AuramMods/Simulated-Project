@@ -7,7 +7,7 @@ from minecraft_model_shapes import box, write_block
 
 
 MODELS = (Path(__file__).resolve().parents[1]
-          / "simulated/forge/src/main/resources/assets/simulated/models/block")
+          / "simulated/forge/src/main/resources/assets/simulated/models")
 TEXTURES = {
     "case": "create:block/andesite_casing",
     "steel": "minecraft:block/polished_deepslate",
@@ -24,7 +24,7 @@ TEXTURES = {
 
 
 def write(name, *parts, textures=None):
-    write_block(MODELS / f"{name}.json", TEXTURES | (textures or {}), parts)
+    write_block(MODELS / "block" / f"{name}.json", TEXTURES | (textures or {}), parts)
 
 
 def cog(y_min, y_max, radius, metal):
@@ -422,6 +422,99 @@ def write_throttle_lever():
     write("throttle_lever/item", base, *rack, diode, rod, grip, latch)
 
 
+def write_handles_and_nameplates():
+    metals = {"0": "simulated:block/handle/iron_handle", "particle": "minecraft:block/iron_block"}
+    horizontal = [box((x, 6, 1), (x + 3, 10, 6), "0") for x in (0, 13)]
+    horizontal.append(box((1.5, 6.6, -1.2), (14.5, 9.4, 1.5), "0"))
+    vertical = [box((6, y, 1), (10, y + 3, 6), "0") for y in (0, 13)]
+    vertical.append(box((6.6, 1.5, -1.2), (9.4, 14.5, 1.5), "0"))
+    write("handle/block_horizontal", *horizontal, textures=metals)
+    write("handle/block_vertical", *vertical, textures=metals)
+    write("handle/item", *horizontal, textures=metals)
+
+    finish = {"0": "simulated:block/nameplate/white_nameplate"}
+    for name in ("left", "middle", "right", "single", "item"):
+        left = int(name in ("left", "single", "item"))
+        right = 16 - int(name in ("right", "single", "item"))
+        plate = box((left, 3, 13.5), (right, 13, 16), "0")
+        edges = [box((left, y, 13), (right, y + 0.8, 14), "brass") for y in (3, 12.2)]
+        write(f"nameplate/{'item' if name == 'item' else 'block_' + name}", plate, *edges, textures=finish)
+
+
+def write_sails_and_glue():
+    sail_materials = {"0": "create:block/sail/canvas_white", "1": "simulated:block/symmetric_sail/side_white",
+                      "particle": "create:block/sail/canvas_white"}
+    cloth = box((1, 7.6, 1), (15, 8.4, 15), "0")
+    frame = [box((0, 6.8, z), (16, 9.2, z + 1), "1") for z in (0, 15)]
+    frame += [box((x, 6.8, 1), (x + 1, 9.2, 15), "1") for x in (0, 15)]
+    for name in ("block", "item"):
+        write(f"symmetric_sail/{name}", cloth, *frame, textures=sail_materials)
+
+    gel = box((0, 0.15, 0), (16, 0.15, 16), "gel")
+    gel["faces"] = {face: gel["faces"][face] for face in ("up", "down")}
+    write("merging_glue/block", gel, textures={"gel": "simulated:block/merging_glue/merging_glue"})
+    write("pedal_shaft/shaft_sixteenth", box((6, 6, 15), (10, 10, 16), "iron"))
+    write("quarter_shaft", box((6, 6, 12), (10, 10, 16), "steel"))
+
+
+def write_diagrams():
+    for name, tip in (("small", 0), ("medium", -8), ("large", -16)):
+        paper = f"simulated:entity/diagram_{name}"
+        board = box((tip, 0, tip), (16 - tip, 1, 16 - tip), "wood")
+        board["faces"]["up"]["texture"] = "#paper"
+        write_block(MODELS / "entity" / f"contraption_diagram_{name}.json",
+                    TEXTURES | {"paper": paper, "particle": paper}, [board])
+
+
+def write_tools():
+    shaft = box((7, -15, 7), (9, 12.5, 9), "steel")
+    grip = box((6.5, -13, 6.5), (9.5, -2, 9.5), "wood")
+    jewel = box((7, 9, 7), (9, 15, 9), "lens")
+    halo = rim(7.6, 8.4, 2.8, "brass")
+    inner = box((7.1, 7.1, 7.1), (8.9, 8.9, 8.9), "lens")
+    outer = [box((x, y, 6.6), (x + 0.5, y + 0.5, 9.4), "copper")
+             for x in (6.6, 8.9) for y in (6.6, 8.9)]
+    staff = {
+        "core": [jewel],
+        "core_glow": [box((6.8, 8.9, 6.8), (9.2, 15.2, 9.2), "lens")],
+        "ring": halo,
+        "sigma": [box((8, 8, 7.85), (9.5, 13, 8.15), "brass")],
+        "inner_cube": [inner],
+        "outer_cube": outer,
+        "item": [shaft, grip, jewel, *halo, *outer],
+    }
+    tool_display = {
+        "gui": {"rotation": [15, -35, -38], "translation": [-1, 4, 0], "scale": [0.58, 0.58, 0.58]},
+        "firstperson_righthand": {"rotation": [0, -15, -18], "scale": [0.65, 0.65, 0.65]},
+        "thirdperson_righthand": {"rotation": [0, 0, -24], "scale": [0.65, 0.65, 0.65]},
+    }
+    for name, parts in staff.items():
+        write_block(MODELS / "item/creative_physics_staff" / f"{name}.json", TEXTURES, parts,
+                    display=tool_display if name == "item" else None)
+
+    launcher = {
+        "item": [
+            box((4, 4, 3), (12, 7.5, 12), "copper"),
+            box((6, 5, 1.5), (10, 7, 14.5), "iron"),
+            box((6, 1.5, 9), (10, 5, 12), "wood"),
+            box((5, 3.5, 12), (11, 8.5, 15.5), "steel"),
+        ],
+        "plunger_tether": [
+            box((-2, -2, -2.7), (2, 2, -1.5), "dim"),
+            box((-0.6, -0.6, -1.5), (0.6, 0.6, 0.6), "iron"),
+        ],
+        "spool_joint": [box((-1, -1, 0), (1, 1, 3.4), "brass")],
+        "tether_spool": [
+            box((-1.3, -1.5, -1.5), (-0.6, 1.5, 1.5), "steel"),
+            box((0.6, -1.5, -1.5), (1.3, 1.5, 1.5), "steel"),
+            box((-0.6, -1.2, -1.2), (0.6, 1.2, 1.2), "wood"),
+        ],
+    }
+    for name, parts in launcher.items():
+        write_block(MODELS / "item/plunger_launcher" / f"{name}.json", TEXTURES, parts,
+                    display={"gui": {"rotation": [25, 125, 0], "scale": [0.9, 0.9, 0.9]}} if name == "item" else None)
+
+
 if __name__ == "__main__":
     write_assembler()
     write_steering_wheel()
@@ -440,3 +533,7 @@ if __name__ == "__main__":
     write_absorber()
     write_rope_parts()
     write_throttle_lever()
+    write_handles_and_nameplates()
+    write_sails_and_glue()
+    write_diagrams()
+    write_tools()

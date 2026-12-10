@@ -15,9 +15,11 @@ def box(start, end, texture, rotation=None):
     return model
 
 
-def write_block(path, textures, parts):
+def write_block(path, textures, parts, *, display=None):
     path.parent.mkdir(parents=True, exist_ok=True)
     materials = {face["texture"][1:] for part in parts for face in part["faces"].values()}
     selected = {key: value for key, value in textures.items() if key in materials or key == "particle"}
-    path.write_text(json.dumps({"parent": "minecraft:block/block", "textures": selected,
-                                "elements": parts}, indent=2) + "\n", encoding="utf-8")
+    model = {"parent": "minecraft:block/block", "textures": selected, "elements": parts}
+    if display is not None:
+        model["display"] = display
+    path.write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
