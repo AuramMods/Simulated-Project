@@ -17,7 +17,6 @@ import dev.ryanhcode.offroad.index.OffroadEntityTypes;
 import dev.ryanhcode.sable.api.sublevel.KinematicContraption;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;

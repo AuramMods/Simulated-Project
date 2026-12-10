@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 
 import java.util.List;
@@ -44,7 +45,7 @@ public class RockCuttingWheelBlockEntity extends SmartBlockEntity {
 
     @Override
     protected AABB createRenderBoundingBox() {
-        return AABB.encapsulatingFullBlocks(this.worldPosition, this.worldPosition.offset(this.getBlockState().getValue(BlockStateProperties.FACING).getNormal()));
+        return AABB.of(BoundingBox.fromCorners(this.worldPosition, this.worldPosition.offset(this.getBlockState().getValue(BlockStateProperties.FACING).getNormal())));
     }
 
     public float getAnimatedSpeed(final float partialTicks) {

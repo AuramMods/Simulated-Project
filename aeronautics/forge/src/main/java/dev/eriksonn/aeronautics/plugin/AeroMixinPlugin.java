@@ -1,7 +1,6 @@
 package dev.eriksonn.aeronautics.plugin;
 
-import foundry.veil.api.compat.IrisCompat;
-import foundry.veil.api.compat.SodiumCompat;
+import net.minecraftforge.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -15,8 +14,8 @@ public class AeroMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void onLoad(final String mixinPackage) {
-        this.sodiumPresent = SodiumCompat.isLoaded();
-        this.irisPresent = IrisCompat.isLoaded();
+        this.sodiumPresent = LoadingModList.get().getModFileById("embeddium") != null;
+        this.irisPresent = LoadingModList.get().getModFileById("oculus") != null;
     }
 
     @Override

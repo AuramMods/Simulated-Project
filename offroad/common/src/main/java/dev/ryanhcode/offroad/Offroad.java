@@ -35,7 +35,6 @@ public class Offroad {
 		OffroadBlocks.init();
 		OffroadBlockEntityTypes.init();
 		OffroadEntityTypes.init();
-		OffroadDataComponents.init();
 		OffroadItems.init();
 		OffroadSoundEvents.init();
 		OffroadPacketManager.init();
@@ -50,7 +49,7 @@ public class Offroad {
 			final Rarity rarity = item.getDefaultInstance().getRarity();
 			FontHelper.Palette color = FontHelper.Palette.STANDARD_CREATE;
 			if (rarity == Rarity.EPIC)
-				color = new FontHelper.Palette(TooltipHelper.styleFromColor(SimColors.EPIC_OURPLE), TooltipHelper.styleFromColor(rarity.color()));
+				color = new FontHelper.Palette(TooltipHelper.styleFromColor(SimColors.EPIC_OURPLE), rarity.getStyleModifier().apply(net.minecraft.network.chat.Style.EMPTY));
 
 			return new ItemDescription
 					.Modifier(item, color)

@@ -3,29 +3,31 @@ package dev.eriksonn.aeronautics.index;
 import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.content.components.Converter;
 import dev.eriksonn.aeronautics.content.components.Levitating;
-import foundry.veil.platform.registry.RegistrationProvider;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.registries.Registries;
+import dev.simulated_team.simulated.util.StackDataKey;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.function.UnaryOperator;
+public final class AeroDataComponents {
+    public static final StackDataKey<Levitating> LEVITATING = new StackDataKey<>(Aeronautics.path("levitating"),
+            () -> Levitating.CODEC, AeroDataComponents::defaultLevitation);
+    public static final StackDataKey<Converter> CONVERTER =
+            new StackDataKey<>(Aeronautics.path("converter"), Converter.CODEC);
 
-public class AeroDataComponents {
-	private static final RegistrationProvider<DataComponentType<?>> REGISTRY = RegistrationProvider.get(Registries.DATA_COMPONENT_TYPE, Aeronautics.MOD_ID);
+    private AeroDataComponents() {}
 
-	public static final DataComponentType<Levitating> LEVITATING = create("levitating",
-			builder -> builder.persistent(Levitating.CODEC));
-
-	public static final DataComponentType<Converter> CONVERTER = create("converter",
-			builder -> builder.persistent(Converter.CODEC));
-
-	private static <T> DataComponentType<T> create(final String name, final UnaryOperator<DataComponentType.Builder<T>> builder) {
-		final DataComponentType<T> type = builder.apply(DataComponentType.builder()).build();
-		REGISTRY.register(name, () -> type);
-		return type;
-	}
-
-	public static void init() {
-
-	}
-
+    private static @Nullable Levitating defaultLevitation(ItemStack stack) {
+        if (stack.is(AeroItems.MUSIC_DISC_CLOUD_SKIPPER.get())) {
+            return Levitating.DEFAULT;
+        }
+        if (stack.is(AeroItems.ENDSTONE_POWDER.get())) {
+            return Levitating.END_STONE;
+        }
+        if (stack.is(AeroBlocks.LEVITITE.asItem())) {
+            return Levitating.LEVITITE;
+        }
+        if (stack.is(AeroBlocks.PEARLESCENT_LEVITITE.asItem())) {
+            return Levitating.PEARLESCENT_LEVITITE;
+        }
+        return null;
+    }
 }

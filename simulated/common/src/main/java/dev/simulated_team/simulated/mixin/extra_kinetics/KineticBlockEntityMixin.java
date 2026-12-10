@@ -52,7 +52,7 @@ public abstract class KineticBlockEntityMixin extends SmartBlockEntity implement
         return this.simulated$extraKineticsConnected;
     }
 
-    @Inject(method = "switchToBlockState", at = @At("TAIL"))
+    @Inject(remap = false, method = "switchToBlockState", at = @At("TAIL"))
     private static void simulated$switchExtraKinetics(final Level world, final BlockPos pos, final BlockState state, final CallbackInfo ci, @Local final BlockEntity be) {
         if (be instanceof final ExtraKinetics ek) {
             final KineticBlockEntity extraKinetics = ek.getExtraKinetics();

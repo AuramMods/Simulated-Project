@@ -6,7 +6,7 @@ import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.index.AeroBlocks;
 import dev.eriksonn.aeronautics.index.AeroTags;
 import dev.eriksonn.aeronautics.service.AeroLevititeService;
-import net.createmod.catnip.registry.RegisteredObjectsHelper;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.createmod.ponder.api.registration.MultiTagBuilder;
 import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
 import net.minecraft.client.Minecraft;
@@ -18,8 +18,8 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.common.data.BlockTagsProvider;
+import net.minecraftforge.registries.DeferredRegister;
 
 public class AeroPonderTags {
 
@@ -28,7 +28,7 @@ public class AeroPonderTags {
 
     public static void register(final PonderTagRegistrationHelper<ResourceLocation> helper) {
         final PonderTagRegistrationHelper<ItemLike> itemHelper = helper.withKeyFunction(
-                RegisteredObjectsHelper::getKeyOrThrow);
+                item -> BuiltInRegistries.ITEM.getKey(item.asItem()));
 
         // Aero Tags
 

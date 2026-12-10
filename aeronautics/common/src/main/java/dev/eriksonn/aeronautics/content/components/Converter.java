@@ -41,12 +41,12 @@ public record Converter(ItemStack item, int ticks, Optional<ResourceLocation> so
 		if(converter.item().isEmpty()) return;
 
 		if(converter.ticks() > 0) {
-			stack.set(AeroDataComponents.CONVERTER, new Converter(converter, converter.ticks() - 1));
+			AeroDataComponents.CONVERTER.set(stack, new Converter(converter, converter.ticks() - 1));
 		} else {
 			int count = stack.getCount();
 			entity.setItem(converter.item().copy());
 			ItemStack newItem = entity.getItem();
-			newItem.remove(AeroDataComponents.CONVERTER);
+			AeroDataComponents.CONVERTER.remove(newItem);
 			newItem.setCount(count);
 
 			if(converter.sound().isPresent()) {

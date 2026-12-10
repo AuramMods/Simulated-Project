@@ -17,7 +17,7 @@ public abstract class ClientSubLevelContainerMixin {
 
     @Shadow public abstract ClientLevel getLevel();
 
-    @Inject(method = "tick", at = @At("TAIL"))
+    @Inject(remap = false, method = "tick", at = @At("TAIL"))
     private void sable$tickRopeInterpolation(final CallbackInfo ci) {
         final ClientLevel level = this.getLevel();
         final ClientLevelRopeManager ropeManager = ClientLevelRopeManager.getOrCreate(level);

@@ -21,7 +21,7 @@ public class VanillaChunkedSubLevelRenderDataMixin {
     @Shadow
     private ClientSubLevel subLevel;
 
-    @WrapMethod(method = "renderChunkedSubLevel")
+    @WrapMethod(remap = false, method = "renderChunkedSubLevel")
     public void renderChunkedSubLevel(final RenderType layer,
                                       final ShaderInstance shader,
                                       final Matrix4f modelView,

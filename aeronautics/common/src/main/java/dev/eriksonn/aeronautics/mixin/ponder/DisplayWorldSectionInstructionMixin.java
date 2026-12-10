@@ -27,7 +27,7 @@ public abstract class DisplayWorldSectionInstructionMixin extends FadeIntoSceneI
         super(fadeInTicks, fadeInFrom, element);
     }
 
-    @Inject(method = "firstTick",at = @At(value = "INVOKE",target = "Ljava/util/Optional;ofNullable(Ljava/lang/Object;)Ljava/util/Optional;"))
+    @Inject(remap = false, method = "firstTick",at = @At(value = "INVOKE",target = "Ljava/util/Optional;ofNullable(Ljava/lang/Object;)Ljava/util/Optional;"))
     public void firstTick(PonderScene scene, CallbackInfo ci)
     {
         Optional.ofNullable(mergeOnto).ifPresent(wse -> {

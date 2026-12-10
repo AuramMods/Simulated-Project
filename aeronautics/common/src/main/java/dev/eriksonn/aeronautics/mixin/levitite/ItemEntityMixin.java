@@ -27,7 +27,7 @@ public abstract class ItemEntityMixin extends Entity {
 
     @Inject(method = "getDefaultGravity", at = @At("HEAD"), cancellable = true)
     private void aeronautics$levitatingGravity(final CallbackInfoReturnable<Double> cir) {
-        final Levitating component = this.getItem().get(AeroDataComponents.LEVITATING);
+        final Levitating component = AeroDataComponents.LEVITATING.get(this.getItem());
         if (component != null) {
             cir.setReturnValue(0d);
         }
@@ -35,14 +35,14 @@ public abstract class ItemEntityMixin extends Entity {
 
     @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"))
     private void aeronautics$levitatingDragAndSparkles(final CallbackInfo ci) {
-        final Levitating component = this.getItem().get(AeroDataComponents.LEVITATING);
+        final Levitating component = AeroDataComponents.LEVITATING.get(this.getItem());
         if (component != null) {
-            final float dragFraction = Math.clamp(component.dragFraction(), 0, 1);
+            final float dragFraction = Mth.clamp(component.dragFraction(), 0, 1);
             this.setDeltaMovement(this.getDeltaMovement().scale(dragFraction));
 
             if (this.level().isClientSide && component.particle().isPresent()) {
                 if (this.level().random.nextFloat() < Mth.clamp(this.getItem().getCount() - 10, 5, 100) / 64f) {
-                    final Vec3 ppos = VecHelper.offsetRandomly(this.getPosition(0), this.getRandom(), 0.4f).add(0, 0.3, 0);
+                    final Vec3 ppos = VecHelper.offsetRandomly(this.getPosition(0), this.level().random, 0.4f).add(0, 0.3, 0);
                     this.level().addParticle(component.particle().get(), ppos.x, ppos.y, ppos.z, 0, 0, 0);
                 }
             }

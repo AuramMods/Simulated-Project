@@ -4,17 +4,14 @@ import com.simibubi.create.AllItems;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
-import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
 import dev.eriksonn.aeronautics.Aeronautics;
-import dev.eriksonn.aeronautics.content.components.Levitating;
 import dev.eriksonn.aeronautics.content.items.AviatorsGogglesItem;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.RecordItem;
 
 public class AeroItems {
 	private static final SimulatedRegistrate REGISTRATE = Aeronautics.getRegistrate();
@@ -32,26 +29,15 @@ public class AeroItems {
 					.tag(ItemTags.FREEZE_IMMUNE_WEARABLES)
 					.register();
 
-	public static ItemEntry<Item> MUSIC_DISC_CLOUD_SKIPPER =
-			REGISTRATE.item("music_disc_cloud_skipper", Item::new)
-					.properties(p -> p
-							.stacksTo(1)
-							.rarity(Rarity.RARE)
-							.jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG, Aeronautics.path("cloud_skipper")))
-							.component(AeroDataComponents.LEVITATING, Levitating.DEFAULT)
-					)
+	public static final ItemEntry<RecordItem> MUSIC_DISC_CLOUD_SKIPPER =
+			REGISTRATE.item("music_disc_cloud_skipper", properties ->
+					new RecordItem(12, AeroSoundEvents.MUSIC_DISC_CLOUD_SKIPPER::event, properties, 4500))
+					.properties(properties -> properties.stacksTo(1).rarity(Rarity.RARE))
 					.tag(AeroTags.ItemTags.MUSIC_DISCS)
 					.lang("Music Disc")
 					.register();
 
-	public static ItemEntry<Item> ENDSTONE_POWDER = ingredient("end_stone_powder", p -> p
-			.component(AeroDataComponents.LEVITATING, Levitating.END_STONE));
-
-	private static ItemEntry<Item> ingredient(final String name, NonNullUnaryOperator<Item.Properties> poperator) {
-		return REGISTRATE.item(name, Item::new)
-				.properties(poperator)
-				.register();
-	}
+	public static final ItemEntry<Item> ENDSTONE_POWDER = REGISTRATE.item("end_stone_powder", Item::new).register();
 
 	public static void init() {}
 }

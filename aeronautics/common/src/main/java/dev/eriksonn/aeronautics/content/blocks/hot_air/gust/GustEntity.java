@@ -14,8 +14,10 @@ import dev.ryanhcode.sable.util.SableNBTUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -23,14 +25,20 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
+import net.minecraftforge.entity.IEntityAdditionalSpawnData;
+import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaterniond;
 import org.joml.Quaterniondc;
 import org.joml.Quaternionf;
 import org.joml.Vector3d;
 
-public class GustEntity extends Entity implements IEntityWithComplexSpawn {
+public class GustEntity extends Entity implements IEntityAdditionalSpawnData {
+    @Override
+    protected float getEyeHeight(final net.minecraft.world.entity.Pose pose, final net.minecraft.world.entity.EntityDimensions dimensions) {
+        return 0.0f;
+    }
+
     private final Quaterniond orientation = new Quaterniond();
     private boolean spawnedInitialBurst = false;
 
@@ -143,27 +151,34 @@ public class GustEntity extends Entity implements IEntityWithComplexSpawn {
     }
 
     @Override
-    protected void defineSynchedData(final @NotNull SynchedEntityData.Builder builder) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    protected void defineSynchedData() {
 
     }
 
     @Override
     protected void readAdditionalSaveData(final CompoundTag compoundTag) {
-        compoundTag.put("GustOrientation", SableNBTUtils.writeQuaternion(this.orientation));
+        if (compoundTag.contains("GustOrientation", Tag.TAG_COMPOUND)) {
+            this.orientation.set(SableNBTUtils.readQuaternion(compoundTag.getCompound("GustOrientation")));
+        }
     }
 
     @Override
     protected void addAdditionalSaveData(final @NotNull CompoundTag compoundTag) {
-        this.orientation.set(SableNBTUtils.readQuaternion(compoundTag));
+        compoundTag.put("GustOrientation", SableNBTUtils.writeQuaternion(this.orientation));
     }
 
     @Override
-    public void writeSpawnData(final @NotNull RegistryFriendlyByteBuf buffer) {
+    public void writeSpawnData(final @NotNull FriendlyByteBuf buffer) {
         SableBufferUtils.write(buffer, this.orientation);
     }
 
     @Override
-    public void readSpawnData(final @NotNull RegistryFriendlyByteBuf buffer) {
+    public void readSpawnData(final @NotNull FriendlyByteBuf buffer) {
         SableBufferUtils.read(buffer, this.orientation);
     }
 }

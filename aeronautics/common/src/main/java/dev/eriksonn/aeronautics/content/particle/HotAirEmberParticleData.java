@@ -3,23 +3,22 @@ package dev.eriksonn.aeronautics.content.particle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
+import dev.simulated_team.simulated.content.particle.ForgeParticleOptions;
 import dev.eriksonn.aeronautics.index.AeroParticleTypes;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
 
-public class HotAirEmberParticleData implements ParticleOptions, ICustomParticleDataWithSprite<HotAirEmberParticleData> {
+public class HotAirEmberParticleData implements ForgeParticleOptions<HotAirEmberParticleData> {
 
     private static final MapCodec<HotAirEmberParticleData> CODEC = RecordCodecBuilder.mapCodec((i) -> i.group(
                     Codec.BOOL.fieldOf("isSoul").forGetter((p) -> p.isSoul)
     ).apply(i, HotAirEmberParticleData::new));
 
-    private static final StreamCodec<RegistryFriendlyByteBuf, HotAirEmberParticleData> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.BOOL, (p) -> p.isSoul,
+    private static final PacketCodec<FriendlyByteBuf, HotAirEmberParticleData> STREAM_CODEC = PacketCodec.composite(
+            PacketBufferCodecs.BOOL, (p) -> p.isSoul,
             HotAirEmberParticleData::new);
 
     protected final boolean isSoul;
@@ -43,12 +42,16 @@ public class HotAirEmberParticleData implements ParticleOptions, ICustomParticle
     }
 
     @Override
-    public MapCodec<HotAirEmberParticleData> getCodec(final ParticleType<HotAirEmberParticleData> particleType) {
-        return CODEC;
+    public Codec<HotAirEmberParticleData> getCodec(final ParticleType<HotAirEmberParticleData> particleType) {
+        return CODEC.codec();
     }
 
     @Override
-    public StreamCodec<? super RegistryFriendlyByteBuf, HotAirEmberParticleData> getStreamCodec() {
+    public PacketCodec<? super FriendlyByteBuf, HotAirEmberParticleData> getStreamCodec() {
         return STREAM_CODEC;
+    }
+    @Override
+    public HotAirEmberParticleData options() {
+        return this;
     }
 }

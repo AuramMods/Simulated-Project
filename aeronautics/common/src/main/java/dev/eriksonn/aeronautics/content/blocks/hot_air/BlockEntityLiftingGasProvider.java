@@ -27,7 +27,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -77,7 +76,7 @@ public interface BlockEntityLiftingGasProvider {
         final BlockHitResult clip = level.clip(new ClipContext(rayStart, rayEnd,
                 ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE,
-                CollisionContext.empty()
+                null
         ));
 
         final BlockPos hitBlockPos = clip.getBlockPos();

@@ -22,7 +22,7 @@ legacyForge {
 
 dependencies {
     ['simulated', 'aeronautics', 'offroad'].each { id ->
-        jarJar(project(path: ":${id}:forge", configuration: 'runtimeElements'))
+        jarJar(project(path: ":${id}:forge"))
     }
 }
 

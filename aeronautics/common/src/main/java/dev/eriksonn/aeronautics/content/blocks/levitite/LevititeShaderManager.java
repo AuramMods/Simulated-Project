@@ -140,7 +140,7 @@ public class LevititeShaderManager {
     }
 
     public void prepareShaderForSublevel(ClientSubLevel subLevel, ShaderInstance shader, double camX, double camY, double camZ) {
-        final float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        final float pt = Minecraft.getInstance().getFrameTime();
 
         Pose3dc currentPose = subLevel.renderPose(pt);
         currentPos.set(currentPose.position());
@@ -166,6 +166,7 @@ public class LevititeShaderManager {
     }
 
     public static boolean isEnabled() {
-        return VeilRenderSystem.tessellationSupported() && enabled;
+        return enabled && (org.lwjgl.opengl.GL.getCapabilities().OpenGL40
+                || org.lwjgl.opengl.GL.getCapabilities().GL_ARB_tessellation_shader);
     }
 }

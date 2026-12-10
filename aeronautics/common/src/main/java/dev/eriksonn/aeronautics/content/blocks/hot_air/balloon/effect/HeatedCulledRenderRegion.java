@@ -67,11 +67,8 @@ public class HeatedCulledRenderRegion implements NativeResource {
                 .translate((float) relativePos.x, (float) relativePos.y, (float) relativePos.z)
                 .rotate(globalOrientation);
 
-        shader.setDefaultUniforms(VertexFormat.Mode.QUADS, modelViewMatrix, projectionMatrix, client.getWindow());
-        shader.apply();
-
         this.buffer.bind();
-        this.buffer.draw();
+        this.buffer.drawWithShader(modelViewMatrix, projectionMatrix, shader);
 
         VertexBuffer.unbind();
     }
@@ -111,11 +108,12 @@ public class HeatedCulledRenderRegion implements NativeResource {
 
         builder.buildNoGreedy();
 
-        final BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, this.getVertexFormat());
+        final BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
+        bufferBuilder.begin(VertexFormat.Mode.QUADS, this.getVertexFormat());
         builder.render(new Matrix4f(), bufferBuilder);
 
         this.balloon = null;
-        final MeshData builtData = bufferBuilder.build();
+        final BufferBuilder.RenderedBuffer builtData = bufferBuilder.endOrDiscardIfEmpty();
 
         if (builtData != null) {
             this.buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);

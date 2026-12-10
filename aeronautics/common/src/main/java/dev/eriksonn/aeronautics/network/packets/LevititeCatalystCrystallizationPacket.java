@@ -1,33 +1,33 @@
 package dev.eriksonn.aeronautics.network.packets;
 
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
 import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.api.levitite_blend_crystallization.CrystalPropagationContext;
 import dev.eriksonn.aeronautics.api.levitite_blend_crystallization.LevititeBlendHelper;
 import dev.eriksonn.aeronautics.index.AeroLevititeBlendPropagationContexts;
 import dev.eriksonn.aeronautics.index.AeroTags;
 import dev.eriksonn.aeronautics.util.CatalyzerHelper;
-import foundry.veil.api.network.handler.ServerPacketContext;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecs;
+import dev.simulated_team.simulated.network.ServerPacketContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
-public record LevititeCatalystCrystallizationPacket(BlockPos pos, InteractionHand hand) implements CustomPacketPayload {
-	public static final Type<LevititeCatalystCrystallizationPacket> TYPE = new Type<>(Aeronautics.path("levitite_blend_crystallize"));
+public record LevititeCatalystCrystallizationPacket(BlockPos pos, InteractionHand hand) implements SimPacket {
+	public static final Type<LevititeCatalystCrystallizationPacket> TYPE = new Type<>(Aeronautics.path("levitite_blend_crystallize"), LevititeCatalystCrystallizationPacket.class);
 
-	public static final StreamCodec<RegistryFriendlyByteBuf, LevititeCatalystCrystallizationPacket> STREAM_CODEC = StreamCodec.composite(
-			BlockPos.STREAM_CODEC, LevititeCatalystCrystallizationPacket::pos,
-			CatnipStreamCodecs.HAND, LevititeCatalystCrystallizationPacket::hand,
+	public static final PacketCodec<FriendlyByteBuf, LevititeCatalystCrystallizationPacket> STREAM_CODEC = PacketCodec.composite(
+			PacketBufferCodecs.BLOCK_POS, LevititeCatalystCrystallizationPacket::pos,
+			PacketBufferCodecs.HAND, LevititeCatalystCrystallizationPacket::hand,
 			LevititeCatalystCrystallizationPacket::new);
 
 	@Override
-	public Type<? extends CustomPacketPayload> type() {
+	public Type<? extends SimPacket> type() {
 		return TYPE;
 	}
 
@@ -43,8 +43,8 @@ public record LevititeCatalystCrystallizationPacket(BlockPos pos, InteractionHan
 
 		if (!item.is(AeroTags.ItemTags.LEVITITE_CATALYZER_NO_CONSUME)) {
 			if (item.isDamageableItem()) {
-				item.hurtAndBreak(1, player, this.hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
-			} else if (item.isStackable() && !context.player().hasInfiniteMaterials()) {
+				item.hurtAndBreak(1, player, holder -> holder.broadcastBreakEvent(this.hand));
+			} else if (item.isStackable() && !context.player().getAbilities().instabuild) {
 				item.shrink(1);
 			}
 		}

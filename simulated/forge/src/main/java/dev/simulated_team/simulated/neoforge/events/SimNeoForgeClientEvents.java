@@ -35,6 +35,16 @@ public class SimNeoForgeClientEvents {
 	}
 
 	@SubscribeEvent
+	public static void keyInput(final InputEvent.InteractionKeyMappingTriggered event) {
+		if (event.isUseItem()) {
+			if (SimulatedCommonClientEvents.useItemMappingTriggered()) {
+				event.setCanceled(true);
+				event.setSwingHand(false);
+			}
+		}
+	}
+
+	@SubscribeEvent
 	public static void keyInput(final InputEvent.Key event) {
 		SimulatedCommonClientEvents.onAfterKeyPress(event.getKey(), event.getScanCode(), event.getAction(), event.getModifiers());
 	}

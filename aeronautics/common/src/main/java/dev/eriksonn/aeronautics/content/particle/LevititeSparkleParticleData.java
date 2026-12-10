@@ -3,16 +3,15 @@ package dev.eriksonn.aeronautics.content.particle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
+import dev.simulated_team.simulated.content.particle.ForgeParticleOptions;
 import dev.eriksonn.aeronautics.index.AeroParticleTypes;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
 
-public class LevititeSparkleParticleData implements ParticleOptions, ICustomParticleDataWithSprite<LevititeSparkleParticleData> {
+public class LevititeSparkleParticleData implements ForgeParticleOptions<LevititeSparkleParticleData> {
     public static final int LEVITITE_GREEN = 9424022;
     public static final int LEVITITE_PINK = 15521489;
 
@@ -21,8 +20,8 @@ public class LevititeSparkleParticleData implements ParticleOptions, ICustomPart
                     Codec.INT.fieldOf("color").forGetter(p -> p.color)
             ).apply(instance, LevititeSparkleParticleData::new));
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, LevititeSparkleParticleData> STREAM_CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, p -> p.color,
+    public static final PacketCodec<FriendlyByteBuf, LevititeSparkleParticleData> STREAM_CODEC = PacketCodec.composite(
+            PacketBufferCodecs.INT, p -> p.color,
             LevititeSparkleParticleData::new
     );
 
@@ -42,17 +41,21 @@ public class LevititeSparkleParticleData implements ParticleOptions, ICustomPart
     }
 
     @Override
-    public MapCodec<LevititeSparkleParticleData> getCodec(final ParticleType<LevititeSparkleParticleData> type) {
-        return CODEC;
+    public Codec<LevititeSparkleParticleData> getCodec(final ParticleType<LevititeSparkleParticleData> type) {
+        return CODEC.codec();
     }
 
     @Override
-    public StreamCodec<? super RegistryFriendlyByteBuf, LevititeSparkleParticleData> getStreamCodec() {
+    public PacketCodec<? super FriendlyByteBuf, LevititeSparkleParticleData> getStreamCodec() {
         return STREAM_CODEC;
     }
 
     @Override
     public ParticleType<?> getType() {
         return AeroParticleTypes.LEVITITE_SPARKLE.get();
+    }
+    @Override
+    public LevititeSparkleParticleData options() {
+        return this;
     }
 }

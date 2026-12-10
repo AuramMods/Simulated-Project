@@ -45,35 +45,35 @@ public abstract class BoilerDataMixin {
 	@Unique
 	private int aeronautics$attachedVents = 0;
 
-	@Inject(method = "evaluate", at = @At("HEAD"))
+	@Inject(remap = false, method = "evaluate", at = @At("HEAD"))
 	private void aeronautics$countVents1(final FluidTankBlockEntity controller, final CallbackInfoReturnable<Boolean> cir, @Share("prevVents") final LocalIntRef prevVents) {
 		prevVents.set(this.aeronautics$attachedVents);
 		this.aeronautics$attachedVents = 0;
 	}
 
-	@Inject(method = "evaluate", at = @At(value = "INVOKE", target = "Lcom/tterrag/registrate/util/entry/BlockEntry;has(Lnet/minecraft/world/level/block/state/BlockState;)Z", ordinal = 0))
+	@Inject(remap = false, method = "evaluate", at = @At(value = "INVOKE", target = "Lcom/tterrag/registrate/util/entry/BlockEntry;has(Lnet/minecraft/world/level/block/state/BlockState;)Z", ordinal = 0))
 	private void aeronautics$countVents2(final FluidTankBlockEntity controller, final CallbackInfoReturnable<Boolean> cir, @Local(ordinal = 1) final BlockState attachedState) {
 		if (AeroBlocks.STEAM_VENT.has(attachedState)) {
 			this.aeronautics$attachedVents++;
 		}
 	}
 
-	@ModifyReturnValue(method = "evaluate", at = @At("RETURN"))
+	@ModifyReturnValue(remap = false, method = "evaluate", at = @At("RETURN"))
 	private boolean aeronautics$countVents3(final boolean original, @Share("prevVents") final LocalIntRef prevVents) {
 		return original || this.aeronautics$attachedVents != prevVents.get();
 	}
 
-	@ModifyReturnValue(method = "isActive", at = @At("RETURN"))
+	@ModifyReturnValue(remap = false, method = "isActive", at = @At("RETURN"))
 	private boolean aeronautics$activeWithVents(final boolean original) {
 		return original || this.aeronautics$attachedVents > 0;
 	}
 
-	@ModifyExpressionValue(method = {"getEngineEfficiency", "updateOcclusion"}, at = @At(value = "FIELD", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;attachedEngines:I"))
+	@ModifyExpressionValue(remap = false, method = {"getEngineEfficiency", "updateOcclusion"}, at = @At(value = "FIELD", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;attachedEngines:I"))
 	private int aeronautics$ventEfficiency(final int original) {
 		return original + this.aeronautics$attachedVents;
 	}
 
-	@ModifyExpressionValue(method = "addToGoggleTooltip", at = {
+	@ModifyExpressionValue(remap = false, method = "addToGoggleTooltip", at = {
 			@At(value = "FIELD", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;attachedEngines:I", ordinal = 0),
 			@At(value = "FIELD", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;attachedEngines:I", ordinal = 2)
 	})
@@ -87,12 +87,12 @@ public abstract class BoilerDataMixin {
 		->
 	double totalSU = (1 or 1/8) * 16 * Math.max(boilerLevel, 1) * BlockStressValues.getCapacity(AllBlocks.STEAM_ENGINE.get())
 	 */
-	@Redirect(method = "addToGoggleTooltip", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;getEngineEfficiency(I)F"))
+	@Redirect(remap = false, method = "addToGoggleTooltip", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/fluids/tank/BoilerData;getEngineEfficiency(I)F"))
 	private float aeronautics$trueMaxSU1(final BoilerData instance, final int boilerSize) {
 		return this.isPassive(boilerSize) ? passiveEngineEfficiency : 1;
 	}
 
-	@Redirect(method = "addToGoggleTooltip", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I"))
+	@Redirect(remap = false, method = "addToGoggleTooltip", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I"))
 	private int aeronautics$trueMaxSU2(final int boilerLevel, final int attachedEngines) {
 		return Math.max(boilerLevel, 1);
 	}
@@ -104,7 +104,7 @@ public abstract class BoilerDataMixin {
 		[number]su via n engines
 		[number]su via n vents
 	 */
-	@Inject(method = "addToGoggleTooltip", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/lang/LangBuilder;forGoggles(Ljava/util/List;)V", shift = At.Shift.AFTER, ordinal = 2), cancellable = true)
+	@Inject(remap = false, method = "addToGoggleTooltip", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/lang/LangBuilder;forGoggles(Ljava/util/List;)V", shift = At.Shift.AFTER, ordinal = 2), cancellable = true)
 	private void aeronautics$reformatBoilerTooltip(final List<Component> tooltip, final boolean isPlayerSneaking, final int boilerSize, final CallbackInfoReturnable<Boolean> cir, @Local final double totalSU, @Local(ordinal = 1) int boilerLevel) {
 		CreateLang.number(totalSU)
 				.translate("generic.unit.stress")
@@ -140,17 +140,17 @@ public abstract class BoilerDataMixin {
 		cir.setReturnValue(true); // cancels
 	}
 
-	@Inject(method = "clear", at = @At("TAIL"))
+	@Inject(remap = false, method = "clear", at = @At("TAIL"))
 	private void aeronautics$clearVents(final CallbackInfo ci) {
 		this.aeronautics$attachedVents = 0;
 	}
 
-	@Inject(method = "write", at = @At("TAIL"))
+	@Inject(remap = false, method = "write", at = @At("TAIL"))
 	private void aeronautics$writeVentData(final CallbackInfoReturnable<CompoundTag> cir, @Local final CompoundTag nbt) {
 		nbt.putInt("SimVents", this.aeronautics$attachedVents);
 	}
 
-	@Inject(method = "read", at = @At("TAIL"))
+	@Inject(remap = false, method = "read", at = @At("TAIL"))
 	private void aeronautics$readVentData(final CompoundTag nbt, final int boilerSize, final CallbackInfo ci) {
 		this.aeronautics$attachedVents = nbt.getInt("SimVents");
 	}

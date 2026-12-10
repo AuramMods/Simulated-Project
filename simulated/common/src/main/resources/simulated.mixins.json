@@ -56,7 +56,6 @@
     "accessor.BlockBehaviourAccessor",
     "accessor.ContraptionAccessor",
     "accessor.ControlledContraptionEntityAccessor",
-    "accessor.CreateBlockEntityBuilderAccessor",
     "accessor.ParrotElementAccessor",
     "accessor.RedstoneLinkBlockEntityAccessor",
     "accessor.WorldSectionElementAccessor",

@@ -16,7 +16,7 @@ public class AirCurrentMixin {
 	@Shadow
 	public Direction direction;
 
-	@WrapMethod(method = "isPlayerCreativeFlying")
+	@WrapMethod(remap = false, method = "isPlayerCreativeFlying")
 	private static boolean simulated$testDivingBoots(final Entity entity, final Operation<Boolean> original) {
 		if (DivingBootsItem.isWornBy(entity)) {
 			return true;

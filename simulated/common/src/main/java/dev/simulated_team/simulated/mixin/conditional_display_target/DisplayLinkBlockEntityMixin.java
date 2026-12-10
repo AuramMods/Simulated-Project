@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class DisplayLinkBlockEntityMixin {
     @Shadow public DisplayTarget activeTarget;
 
-    @Inject(method = "updateGatheredData", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/behaviour/display/DisplaySource;transferData(Lcom/simibubi/create/content/redstone/displayLink/DisplayLinkContext;Lcom/simibubi/create/api/behaviour/display/DisplayTarget;I)V", shift = At.Shift.BEFORE), cancellable = true)
+    @Inject(remap = false, method = "updateGatheredData", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/api/behaviour/display/DisplaySource;transferData(Lcom/simibubi/create/content/redstone/displayLink/DisplayLinkContext;Lcom/simibubi/create/api/behaviour/display/DisplayTarget;I)V", shift = At.Shift.BEFORE), cancellable = true)
     private void simulated$stopConditionalTransfer(final CallbackInfo ci, @Local(name = "context") final DisplayLinkContext context) {
         if (this.activeTarget instanceof final ConditionalDisplayTarget cdt && !cdt.allowsWriting(context)) {
             ci.cancel();

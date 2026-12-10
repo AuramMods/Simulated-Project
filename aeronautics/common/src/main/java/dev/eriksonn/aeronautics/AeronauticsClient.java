@@ -24,17 +24,16 @@ public class AeronauticsClient {
     }
 
     private static void registerEvents() {
-        VeilEventPlatform.INSTANCE.onVeilRenderLevelStage((stage,
+        VeilEventPlatform.INSTANCE.onVeilRenderTypeStageRender((stage,
                                                            levelRenderer,
                                                            bufferSource,
                                                            matrixStack,
-                                                           frustumMatrix,
                                                            projectionMatrix,
                                                            renderTick,
                                                            deltaTracker,
                                                            camera,
                                                            frustum) -> {
-            ClientBalloonEffectRenderer.onRenderLevelStage(stage, frustumMatrix, projectionMatrix, renderTick);
+            ClientBalloonEffectRenderer.onRenderLevelStage(stage, matrixStack.last().pose(), projectionMatrix, renderTick);
         });
 
         VeilEventPlatform.INSTANCE.onVeilRegisterBlockLayers(registry -> {

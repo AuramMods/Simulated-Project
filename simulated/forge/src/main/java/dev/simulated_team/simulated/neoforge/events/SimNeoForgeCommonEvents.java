@@ -39,7 +39,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
-import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.data.event.GatherDataEvent;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
@@ -98,15 +97,7 @@ public class SimNeoForgeCommonEvents {
 		event.addListener(EndSeaPhysicsData.ReloadListener.INSTANCE);
 	}
 
-	@SubscribeEvent
-	public static void keyInput(final InputEvent.InteractionKeyMappingTriggered event) {
-		if (event.isUseItem()) {
-			if (SimulatedCommonClientEvents.useItemMappingTriggered()) {
-				event.setCanceled(true);
-				event.setSwingHand(false);
-			}
-		}
-	}
+
 
 
 

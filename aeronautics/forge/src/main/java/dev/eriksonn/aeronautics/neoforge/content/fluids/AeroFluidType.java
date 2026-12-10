@@ -8,14 +8,19 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.minecraftforge.fluids.FluidType;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector3f;
 
 import java.util.function.Supplier;
 
 public abstract class AeroFluidType extends FluidType implements IClientFluidTypeExtensions {
+
+    @Override
+    public void initializeClient(final java.util.function.Consumer<IClientFluidTypeExtensions> consumer) {
+        consumer.accept(this);
+    }
 	private Vector3f fogColor;
 	private Supplier<Float> fogDistance;
 	private final ResourceLocation stillTexture;

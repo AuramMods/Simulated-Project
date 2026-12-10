@@ -95,7 +95,7 @@ public class PonderSceneMixin implements PonderSceneExtension {
         return Mth.lerp(pt, this.simulated$oldYOffset, this.yOffset);
     }
 
-    @Inject(method = "tick", at = @At("HEAD"))
+    @Inject(remap = false, method = "tick", at = @At("HEAD"))
     private void recordOldValues(final CallbackInfo ci) {
         this.simulated$oldYOffset = this.yOffset;
         this.simulated$oldScaleFactor = this.scaleFactor;

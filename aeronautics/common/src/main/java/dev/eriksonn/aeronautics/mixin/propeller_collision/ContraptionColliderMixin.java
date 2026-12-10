@@ -49,7 +49,7 @@ public abstract class ContraptionColliderMixin {
 
         instance.setDeltaMovement(deltaMovement);
     }
-    @Redirect(method = "collideEntities", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/ContraptionCollider;collide(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/Vec3;"))
+    @Redirect(remap = false, method = "collideEntities", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/ContraptionCollider;collide(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/world/phys/Vec3;"))
     private static Vec3 sable$overrideCollisionStrength(final Vec3 vec, final Entity entity, @Local(argsOnly = true) final AbstractContraptionEntity contraptionEntity, @Share("previousDeltaMovement") final LocalRef<Vec3> previousDeltaMovement) {
         if (previousDeltaMovement.get() != null) {
             return collide(vec, entity).scale(0.2);
