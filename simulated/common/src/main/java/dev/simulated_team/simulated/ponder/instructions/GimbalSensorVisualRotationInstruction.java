@@ -17,7 +17,7 @@ public class GimbalSensorVisualRotationInstruction extends PonderInstruction {
 
     @Override
     public boolean isComplete() {
-        return false;
+        return true;
     }
 
     @Override

@@ -814,6 +814,185 @@ def honey_glue_vehicle():
     return scene
 
 
+def linked_receivers(directional):
+    scene = Structure((7, 3, 7))
+    scene.floor(7, 7)
+    if directional:
+        scene.place((4, 1, 3), "simulated:directional_linked_receiver", facing="west")
+        scene.fill((5, 1, 2), (5, 1, 4), "create:brass_casing")
+        scene.place((5, 2, 3), "create:blue_nixie_tube", facing="west")
+        stations = ((1, 1, 3), (2, 1, 5), (3, 1, 1), (5, 1, 0))
+    else:
+        scene.place((1, 1, 3), "simulated:modulating_linked_receiver", facing="up")
+        scene.place((0, 1, 3), "minecraft:redstone_wire", north="side", east="side", south="side")
+        scene.place((0, 1, 4), "create:blue_nixie_tube", facing="north")
+        stations = ((1, 1, 1), (4, 1, 3), (3, 1, 5), (6, 1, 5))
+    for index, position in enumerate(stations):
+        x, y, z = position
+        scene.place(position, "create:redstone_link", facing="up")
+        if index < 2 or directional:
+            switch_x = x - 1 if directional else x + 1
+            scene.place((switch_x, y, z), "minecraft:lever", face="floor", facing="north")
+        else:
+            scene.place((x, y, z + 1), "create:brass_casing")
+            scene.place((x, y + 1, z + 1), "create:analog_lever", face="floor", facing="north")
+    return scene
+
+
+def redstone_storage(inductor):
+    scene = Structure((5, 2, 5))
+    scene.floor(5, 5)
+    scene.place((2, 1, 0), "create:analog_lever", face="floor", facing="south")
+    scene.place((2, 1, 1), "minecraft:redstone_wire", north="side", south="side", east="side")
+    scene.place((2, 1, 3), "minecraft:redstone_wire", north="side", south="side")
+    scene.place((2, 1, 4), "create:blue_nixie_tube", facing="north")
+    if inductor:
+        scene.place((2, 1, 2), "simulated:redstone_inductor", facing="south")
+        scene.place((3, 1, 1), "create:yellow_nixie_tube", facing="south")
+    else:
+        scene.place((2, 1, 2), "simulated:redstone_accumulator", facing="south")
+        scene.place((1, 1, 2), "minecraft:redstone_wire", west="side", east="side")
+        scene.place((0, 1, 2), "create:analog_lever", face="floor", facing="east")
+    return scene
+
+
+def throttle_lever():
+    scene = Structure((5, 3, 5))
+    scene.floor(5, 5)
+    scene.place((2, 1, 2), "create:brass_casing")
+    scene.place((2, 2, 2), "simulated:throttle_lever", face="floor", facing="north")
+    scene.place((2, 1, 1), "minecraft:redstone_wire", north="side", south="side")
+    for x in range(1, 4):
+        scene.place((x, 1, 4), "minecraft:redstone_wire", east="side", west="side")
+    for x in range(2, 4):
+        scene.place((x, 1, 0), "minecraft:redstone_wire", east="side", west="side", south="side" if x == 2 else "none")
+    for z in range(1, 4):
+        for x in (0, 4):
+            scene.place((x, 1, z), "minecraft:redstone_wire", north="side", south="side")
+    for x, z, facing in ((4, 0, "south"), (4, 4, "north"), (0, 4, "north")):
+        scene.place((x, 1, z), "minecraft:redstone_wire", **{facing: "side", "west" if x == 4 else "east": "side"})
+    scene.place((0, 1, 0), "minecraft:redstone_lamp")
+    return scene
+
+
+def redstone_magnet():
+    scene = Structure((9, 4, 9))
+    scene.floor(9, 9)
+    scene.fill((7, 1, 3), (8, 2, 5), "minecraft:polished_andesite")
+    scene.place((7, 2, 3), "minecraft:lever", face="wall", facing="north")
+    scene.place((7, 3, 4), "simulated:redstone_magnet", facing="west")
+    scene.fill((1, 2, 3), (4, 2, 5), "minecraft:stripped_oak_log", axis="x")
+    for x, z in product((1, 4), (3, 5)):
+        scene.place((x, 1, z), "minecraft:black_wool")
+    for z in (3, 5):
+        scene.fill((1, 3, z), (3, 3, z), "minecraft:oak_trapdoor", half="top", facing="north")
+    scene.place((1, 3, 4), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((2, 3, 4), "minecraft:cut_copper")
+    scene.place((3, 3, 4), "minecraft:lever", face="floor", facing="east")
+    scene.place((4, 3, 4), "simulated:redstone_magnet", facing="east")
+    return scene
+
+
+def altitude_sensor():
+    scene = Structure((8, 6, 9))
+    scene.fill((1, 0, 1), (5, 0, 5), "minecraft:smooth_stone")
+    scene.fill((2, 0, 2), (4, 0, 4), "create:brass_casing")
+    scene.place((2, 1, 3), "simulated:altitude_sensor", face="floor", facing="east")
+    scene.place((3, 1, 3), "minecraft:redstone_wire", east="side", west="side")
+    scene.place((4, 1, 3), "create:blue_nixie_tube", facing="north")
+    for start, end in (((0, 2, 1), (2, 2, 2)), ((5, 3, 6), (7, 3, 7)), ((1, 5, 6), (3, 5, 8))):
+        scene.fill(start, end, "minecraft:white_wool")
+    return scene
+
+
+def optical_sensor():
+    scene = Structure((5, 3, 5))
+    scene.floor(5, 5)
+    scene.place((3, 1, 1), "simulated:optical_sensor", facing="west", target="wall")
+    scene.place((1, 1, 1), "minecraft:iron_trapdoor", facing="east")
+    scene.place((3, 1, 2), "minecraft:redstone_wire", north="side", south="side")
+    scene.place((3, 1, 0), "minecraft:redstone_lamp")
+    for x in (1, 3):
+        scene.place((x, 1, 3), "simulated:optical_sensor", facing="north", target="wall")
+        scene.place((x, 2, 3), "create:blue_nixie_tube", facing="north")
+    return scene
+
+
+def laser_pointer():
+    scene = Structure((5, 2, 5))
+    scene.floor(5, 5)
+    scene.place((3, 1, 4), "simulated:laser_pointer", facing="north")
+    scene.place((2, 1, 4), "minecraft:redstone_wire", east="side", west="side")
+    scene.place((1, 1, 4), "create:analog_lever", face="floor", facing="east")
+    scene.place((0, 1, 4), "create:yellow_nixie_tube", facing="north")
+    scene.place((3, 1, 0), "simulated:laser_sensor", facing="south", target="wall")
+    scene.place((2, 1, 0), "minecraft:redstone_wire", east="side", west="side")
+    scene.place((1, 1, 0), "create:blue_nixie_tube", facing="south")
+    scene.place((3, 1, 2), "minecraft:iron_block")
+    return scene
+
+
+def sensor_compass_platform(scene, center, sensor, properties):
+    x, y, z = center
+    scene.fill((x - 1, y - 1, z - 1), (x + 1, y - 1, z + 1), "minecraft:cut_copper")
+    scene.place(center, sensor, **properties)
+    for dx, dz in ((0, -1), (1, 0), (0, 1), (-1, 0)):
+        wire = (x + dx, y, z + dz)
+        links = {"east": "side", "west": "side"} if dx else {"north": "side", "south": "side"}
+        scene.place(wire, "minecraft:redstone_wire", **links)
+        scene.place((x + 2 * dx, y - 1, z + 2 * dz), "minecraft:redstone_lamp")
+        scene.place((x + 2 * dx, y, z + 2 * dz), "create:blue_nixie_tube", facing="north")
+
+
+def gimbal_sensor():
+    scene = Structure((5, 4, 5))
+    scene.floor(5, 5)
+    sensor_compass_platform(scene, (2, 3, 2), "simulated:gimbal_sensor", {"axis": "x"})
+    scene.place((2, 1, 2), "create:brass_casing")
+    return scene
+
+
+def navigation_table():
+    scene = Structure((8, 5, 8))
+    scene.floor(7, 7)
+    sensor_compass_platform(scene, (3, 3, 3), "simulated:navigation_table", {"facing": "up"})
+    scene.place((3, 1, 3), "simulated:swivel_bearing", facing="up")
+    scene.fill((4, 1, 3), (6, 1, 3), "create:shaft", axis="x")
+    scene.place((6, 1, 2), "create:cogwheel", axis="x")
+    scene.place((7, 0, 2), "create:large_cogwheel", axis="x")
+    scene.fill((3, 0, 7), (3, 3, 7), "minecraft:polished_andesite")
+    scene.place((3, 4, 7), "minecraft:lodestone")
+    scene.place((5, 1, 1), "minecraft:polished_andesite")
+    scene.place((5, 2, 1), "minecraft:lodestone")
+    scene.place((1, 1, 1), "simulated:navigation_table", facing="up")
+    scene.place((2, 1, 1), "minecraft:redstone_wire", east="side", west="side")
+    scene.place((1, 1, 2), "minecraft:redstone_wire", north="side", south="side")
+    scene.place((3, 1, 1), "minecraft:redstone_lamp")
+    scene.place((1, 1, 3), "minecraft:redstone_lamp")
+    scene.place((4, 1, 4), "minecraft:cyan_banner", rotation="8")
+    scene.fill((2, 1, 6), (3, 1, 6), "minecraft:stone_bricks")
+    scene.place((2, 2, 6), "minecraft:stone_brick_wall")
+    return scene
+
+
+def velocity_sensor():
+    scene = Structure((9, 5, 43))
+    scene.fill((0, 0, 1), (4, 0, 42), "minecraft:polished_andesite")
+    for z in range(7, 43):
+        scene.fill((1, 0, z), (3, 0, z), "minecraft:blue_ice" if z % 2 else "minecraft:packed_ice")
+    scene.fill((1, 1, 3), (3, 1, 5), "minecraft:stripped_birch_log", axis="z")
+    scene.place((2, 2, 4), "simulated:velocity_sensor", facing="up")
+    for z in (3, 5):
+        scene.place((2, 2, z), "create:blue_nixie_tube", facing="north")
+    scene.fill((1, 2, 1), (6, 2, 1), "minecraft:stripped_spruce_log", axis="x")
+    scene.fill((0, 2, 1), (1, 4, 2), "minecraft:cut_copper")
+    scene.place((7, 1, 1), "create:mechanical_bearing", facing="up")
+    scene.place((7, 2, 1), "create:brass_casing")
+    scene.place((6, 1, 1), "create:cogwheel", axis="y")
+    scene.place((5, 0, 2), "create:large_cogwheel", axis="y")
+    return scene
+
+
 def main():
     forge = ROOT / "offroad/forge/src/main/resources/assets/offroad/ponder/borehead_bearing"
     for name, build in (
@@ -862,6 +1041,18 @@ def main():
         ("symmetric_sail/main", symmetric_sail_glider),
         ("honey_glue/intro", honey_glue_intro),
         ("honey_glue/super_glue", honey_glue_vehicle),
+        ("redstone/directional_receiver", lambda: linked_receivers(directional=True)),
+        ("redstone/modulating_receiver", lambda: linked_receivers(directional=False)),
+        ("redstone/redstone_accumulator", lambda: redstone_storage(inductor=False)),
+        ("redstone/redstone_inductor", lambda: redstone_storage(inductor=True)),
+        ("redstone/redstone_magnet", redstone_magnet),
+        ("redstone/throttle_lever", throttle_lever),
+        ("sensor/altitude_sensor", altitude_sensor),
+        ("sensor/gimbal_sensor", gimbal_sensor),
+        ("sensor/lasers/laser_pointer", laser_pointer),
+        ("sensor/lasers/optical_sensor", optical_sensor),
+        ("sensor/navigation_table", navigation_table),
+        ("sensor/velocity_sensor", velocity_sensor),
     ):
         build().write(forge / f"{name}.nbt")
 
