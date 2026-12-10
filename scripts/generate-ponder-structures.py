@@ -407,6 +407,200 @@ def mounted_potato_cannon():
     return scene
 
 
+def assembler_intro():
+    scene = Structure((5, 5, 5))
+    scene.floor(5, 5)
+    scene.fill((3, 1, 1), (3, 1, 3), "minecraft:cut_copper")
+    scene.fill((3, 2, 3), (3, 4, 3), "minecraft:oxidized_cut_copper")
+    scene.fill((1, 2, 3), (2, 3, 3), "minecraft:spruce_planks")
+    scene.place((2, 3, 3), "minecraft:barrel", facing="north")
+    scene.place((1, 2, 3), "create:brass_casing")
+    scene.place((3, 2, 1), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((1, 2, 2), "simulated:physics_assembler", face="wall", facing="north")
+    return scene
+
+
+def assembler_scale():
+    scene = Structure((5, 4, 5))
+    scene.floor(5, 5)
+    scene.fill((2, 1, 0), (2, 1, 4), "create:andesite_casing")
+    scene.place((2, 1, 2), "create:mechanical_bearing", facing="up")
+    scene.fill((0, 2, 2), (4, 2, 2), "minecraft:spruce_slab", type="top")
+    scene.place((2, 3, 2), "simulated:physics_assembler", face="floor", facing="west")
+    for x in (0, 4):
+        scene.place((x, 3, 2), "minecraft:polished_andesite")
+    return scene
+
+
+def assembler_raft():
+    scene = Structure((9, 9, 9))
+    scene.floor(9, 9)
+    scene.fill((1, 1, 8), (8, 8, 8), "minecraft:prismarine_bricks")
+    scene.fill((8, 1, 1), (8, 8, 8), "minecraft:prismarine_bricks")
+    scene.fill((1, 7, 1), (7, 7, 7), "minecraft:water", level="0")
+    scene.fill((2, 2, 2), (6, 2, 6), "minecraft:stripped_spruce_log", axis="z")
+    scene.fill((4, 2, 2), (4, 2, 6), "minecraft:stripped_oak_log", axis="z")
+    for x, z in product((2, 6), (2, 6)):
+        scene.place((x, 3, z), "minecraft:spruce_fence")
+    scene.place((6, 3, 4), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((2, 3, 4), "minecraft:barrel", facing="up")
+    return scene
+
+
+def assembler_showcase():
+    scene = Structure((15, 14, 15))
+    scene.floor(15, 15)
+    for x in (4, 7, 10):
+        scene.place((x, 1, 4), "create:depot")
+    scene.fill((5, 1, 6), (10, 1, 10), "minecraft:packed_ice")
+    scene.fill((6, 2, 7), (9, 2, 9), "minecraft:polished_andesite")
+    scene.place((6, 2, 8), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((7, 3, 8), "simulated:blue_portable_engine", facing="east")
+    for z in (7, 9):
+        scene.place((9, 2, z), "simulated:directional_gearshift", axis="x")
+        scene.place((9, 3, z), "minecraft:lever", face="floor", facing="west")
+        scene.place((10, 2, z), "create:encased_fan", facing="east")
+
+    scene.fill((6, 5, 6), (8, 5, 10), "minecraft:stripped_dark_oak_log", axis="z")
+    scene.place((7, 6, 6), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((7, 6, 10), "simulated:red_portable_engine", facing="north")
+    scene.place((7, 6, 8), "create:brown_seat")
+    for x, z in product((6, 8), (6, 10)):
+        facing = "west" if x == 6 else "east"
+        scene.place((x, 5, z), "create:mechanical_bearing", facing=facing)
+        wheel_x = 5 if x == 6 else 9
+        for y, wheel_z in ((4, z), (5, z - 1), (5, z + 1), (6, z)):
+            scene.place((wheel_x, y, wheel_z), "minecraft:black_wool")
+        scene.place((wheel_x, 5, z), "create:brass_casing")
+
+    scene.fill((5, 9, 4), (9, 9, 10), "minecraft:stripped_spruce_log", axis="z")
+    scene.place((8, 9, 9), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((8, 10, 8), "simulated:yellow_portable_engine", facing="north")
+    scene.place((8, 10, 3), "create:mechanical_press", facing="north")
+    scene.fill((8, 10, 4), (8, 10, 7), "create:shaft", axis="z")
+    for x in (5, 9):
+        scene.fill((x, 8, 5), (x, 8, 10), "minecraft:gray_wool")
+
+    scene.fill((3, 11, 5), (7, 11, 9), "minecraft:birch_planks")
+    scene.fill((7, 11, 7), (12, 11, 7), "minecraft:stripped_birch_log", axis="x")
+    scene.place((6, 12, 7), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((9, 12, 7), "simulated:white_portable_engine", facing="east")
+    scene.place((10, 12, 6), "minecraft:lever", face="floor", facing="west")
+    scene.place((10, 12, 7), "create:gearshift", axis="x")
+    scene.place((11, 12, 7), "create:encased_fan", facing="east")
+    for z in (4, 10):
+        scene.fill((4, 11, z), (6, 11, z), "simulated:cyan_symmetric_sail", axis="y")
+    return scene
+
+
+def swivel_intro():
+    scene = Structure((6, 5, 5))
+    scene.floor(5, 5)
+    scene.place((2, 1, 2), "simulated:swivel_bearing", facing="up")
+    scene.fill((0, 2, 2), (4, 2, 2), "minecraft:cut_copper")
+    scene.fill((0, 3, 2), (4, 3, 2), "minecraft:spruce_planks")
+    scene.place((0, 4, 2), "minecraft:lever", face="floor", facing="west")
+    scene.fill((1, 4, 2), (3, 4, 2), "minecraft:redstone_wire", east="side", west="side")
+    scene.place((4, 4, 2), "minecraft:redstone_lamp")
+    for x, z in ((3, 2), (4, 3)):
+        scene.place((x, 1, z), "create:cogwheel", axis="y")
+    scene.place((5, 0, 3), "create:large_cogwheel", axis="y")
+    scene.place((3, 3, 0), "minecraft:lever", face="wall", facing="north")
+    return scene
+
+
+def swivel_unlock():
+    scene = Structure((5, 5, 6))
+    scene.floor(5, 5)
+    scene.fill((2, 1, 2), (2, 1, 5), "create:shaft", axis="z")
+    scene.place((2, 2, 2), "create:gearbox", axis="x")
+    scene.place((2, 3, 2), "create:shaft", axis="y")
+    scene.place((1, 3, 2), "minecraft:lever", face="wall", facing="west")
+    scene.place((2, 4, 2), "simulated:swivel_bearing", facing="north")
+    scene.place((2, 4, 1), "create:brass_casing")
+    scene.fill((2, 3, 0), (2, 4, 0), "minecraft:dark_oak_fence")
+    scene.place((2, 2, 0), "minecraft:copper_block")
+    scene.place((1, 0, 5), "create:large_cogwheel", axis="z")
+    return scene
+
+
+def swivel_passthrough():
+    scene = Structure((6, 4, 5))
+    scene.floor(5, 5)
+    scene.fill((0, 1, 2), (5, 1, 2), "create:shaft", axis="x")
+    scene.place((0, 1, 2), "create:speedometer", facing="west")
+    scene.fill((1, 3, 2), (5, 3, 2), "create:shaft", axis="x")
+    scene.place((1, 3, 2), "create:andesite_casing")
+    scene.place((2, 3, 2), "simulated:swivel_bearing", facing="west")
+    scene.place((5, 2, 2), "create:gearbox", axis="y")
+    scene.fill((0, 3, 0), (0, 3, 1), "create:shaft", axis="z")
+    scene.place((0, 3, 2), "create:gearbox", axis="y")
+    scene.fill((2, 2, 3), (5, 2, 3), "create:shaft", axis="x")
+    scene.place((5, 1, 3), "create:cogwheel", axis="z")
+    return scene
+
+
+def rope_training():
+    scene = Structure((7, 16, 11))
+    scene.fill((1, 0, 3), (5, 0, 7), "create:andesite_casing")
+    for x, z, top, direction in ((6, 0, 15, "south"), (0, 10, 12, "north")):
+        scene.fill((x, 0, z), (x, top - 1, z), "minecraft:stripped_spruce_log", axis="y")
+        scene.place((x, top - 1, z), "create:brass_casing")
+        scene.place((x, top, z), "simulated:rope_connector", facing=direction)
+    for z, top in ((4, 2), (5, 3), (6, 3)):
+        scene.fill((4, 1, z), (4, top - 1, z), "minecraft:cut_copper")
+        scene.fill((5, 1, z), (5, top - 1, z), "minecraft:polished_andesite")
+    scene.place((4, 3, 5), "simulated:rope_winch", facing="west")
+    scene.place((4, 3, 4), "create:creative_motor", facing="south")
+    scene.place((4, 2, 4), "simulated:rope_winch", facing="south")
+    scene.place((4, 3, 6), "simulated:rope_connector", facing="north")
+    scene.place((1, 1, 4), "simulated:rope_winch", facing="south")
+    scene.place((1, 1, 5), "simulated:rope_connector", facing="up")
+    scene.place((1, 1, 6), "simulated:rope_connector", facing="north")
+    return scene
+
+
+def docking_station():
+    scene = Structure((13, 5, 12))
+    scene.floor(12, 12)
+    scene.fill((8, 1, 4), (8, 2, 6), "minecraft:polished_andesite")
+    scene.place((8, 2, 4), "minecraft:lever", face="floor", facing="west")
+    scene.place((8, 3, 5), "simulated:docking_connector", facing="west")
+    scene.fill((2, 2, 5), (5, 2, 5), "minecraft:stripped_dark_oak_log", axis="x")
+    scene.fill((2, 3, 5), (5, 3, 5), "create:brass_casing")
+    scene.place((2, 3, 5), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((4, 3, 5), "minecraft:lever", face="floor", facing="north")
+    scene.place((5, 3, 5), "simulated:docking_connector", facing="east")
+    for z in (3, 7):
+        scene.fill((2, 2, z), (5, 2, z), "minecraft:dark_oak_slab")
+        for x in (2, 5):
+            scene.place((x, 1, z), "minecraft:black_wool")
+    scene.fill((2, 4, 4), (2, 4, 6), "minecraft:spruce_fence")
+    scene.fill((3, 4, 4), (4, 4, 4), "minecraft:spruce_fence")
+    for start, length in (((2, 2, 4), 4), ((2, 2, 6), 5), ((9, 2, 5), 3), ((9, 2, 6), 3)):
+        for index in range(length):
+            x, y, z = start
+            position = (x + index, y, z)
+            part = "start" if index == 0 else "end" if index == length - 1 else "middle"
+            scene.place(position, "create:belt", facing="east", slope="horizontal", part=part)
+            scene.block_entities[position] = [
+                ("id", STRING, string("create:belt")),
+                ("IsController", BYTE, bytes([index == 0])),
+                ("Controller", INT_ARRAY, integer(3) + b"".join(map(integer, start))),
+                ("Length", INT, integer(length)),
+                ("Index", INT, integer(index)),
+            ]
+    for position in ((5, 3, 4), (4, 3, 6), (9, 3, 5), (9, 3, 6)):
+        scene.place(position, "create:andesite_funnel", facing="east")
+    scene.place((11, 1, 4), "create:fluid_tank")
+    scene.place((11, 2, 4), "create:fluid_pipe")
+    scene.fill((9, 1, 7), (12, 1, 7), "create:cogwheel", axis="x")
+    scene.place((12, 0, 8), "create:large_cogwheel", axis="x")
+    scene.place((9, 3, 4), "minecraft:comparator", facing="west")
+    scene.place((10, 3, 4), "minecraft:redstone_wire", east="side", west="side")
+    return scene
+
+
 def main():
     forge = ROOT / "offroad/forge/src/main/resources/assets/offroad/ponder/borehead_bearing"
     for name, build in (
@@ -428,6 +622,20 @@ def main():
         ("levitite/blend", levitite_blend),
         ("levitite/levitite", levitite_flight),
         ("mounted_potato_cannon/intro", mounted_potato_cannon),
+    ):
+        build().write(forge / f"{name}.nbt")
+
+    forge = ROOT / "simulated/forge/src/main/resources/assets/simulated/ponder"
+    for name, build in (
+        ("physics_assembler/intro", assembler_intro),
+        ("physics_assembler/block_properties", assembler_scale),
+        ("physics_assembler/sub_level_splitting", assembler_raft),
+        ("physics_assembler/simulated_contraptions", assembler_showcase),
+        ("swivel_bearing/intro", swivel_intro),
+        ("swivel_bearing/unlocking", swivel_unlock),
+        ("swivel_bearing/passthrough", swivel_passthrough),
+        ("rope", rope_training),
+        ("docking_connector", docking_station),
     ):
         build().write(forge / f"{name}.nbt")
 
