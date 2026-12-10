@@ -1,11 +1,11 @@
 // This mirror is needed for Registrate and Veil's Molang compiler.
 // Looking up Forge's unrelated version ranges here can fail with HTTP 502.
 gradle.beforeProject { project ->
-    project.repositories.withType(MavenArtifactRepository).configureEach {
-        if (url.toString() == 'https://maven.ithundxr.dev/mirror') {
-            content {
-                includeGroup 'com.tterrag.registrate'
-                includeGroup 'gg.moonflower'
+    project.repositories.withType(MavenArtifactRepository).configureEach { repository ->
+        if (repository.url.toString() == 'https://maven.ithundxr.dev/mirror') {
+            repository.content { filter ->
+                filter.includeGroup 'com.tterrag.registrate'
+                filter.includeGroup 'gg.moonflower'
             }
         }
     }

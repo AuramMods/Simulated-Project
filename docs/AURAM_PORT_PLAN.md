@@ -90,3 +90,9 @@ Auram revision 1491 uses Forge 47.4.10, Create 6.0.8, Flywheel 1.0.5, Ponder 1.0
 - Build Sable with [`scripts/build-sable-forge`](../scripts/build-sable-forge). The script checks out the pinned Forge backport and prints the location of its reobfuscated jar. The archive contains Sable's PolyForm Shield license and the notices for Companion, Rapier, and other bundled dependencies. [Pinned source](https://github.com/DieuDeGlace/sable-1.20.1-ChatGPT/tree/ca2b6453cdd98f38c486a8cde2e0ef4fd2fc1d90)
 - Use the Slim Veil artifact with Sable's nested Molang Compiler. The Veil artifact includes its LGPL 3.0 license. [Veil Slim jar](https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/1.0.0.296/Veil-forge-1.20.1-1.0.0.296-slim.jar) · [Veil source archive](https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/1.0.0.296/Veil-forge-1.20.1-1.0.0.296-sources.jar)
 - Use the Oculus Flywheel compatibility patch for shader-enabled instancing with AuramBliss. The 2.0.3 Forge metadata identifies its MIT license. [IrisFLW release](https://modrinth.com/mod/iris-flw-compat/version/dE1A45cG) · [IrisFLW source and license](https://github.com/leon-o/iris-flw-compat)
+
+### Rider motion under lag
+
+Current source builds use Sable `2.0.5-port.1-auram.1`. The [build script](../scripts/build-sable-forge) applies the [Auram Sable patch](../gradle/sable-auram.patch) to the same pinned source. Install the resulting Sable jar alongside the Aeronautics bundle built against it on both client and server.
+
+Forge ticks the server player in the world and separately runs the connection tick. Applying the same platform motion in both ticks lifted a stationary rider off the server-side deck until the next position packet. The patch keeps platform motion in the world tick. The client uses the reported server tick intervals to maintain its interpolation delay and can predict up to one tick of aircraft motion between updates.

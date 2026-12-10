@@ -1,0 +1,278 @@
+diff --git a/common/src/main/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationState.java b/common/src/main/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationState.java
+index 12c8a0b..1486a23 100644
+--- a/common/src/main/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationState.java
++++ b/common/src/main/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationState.java
+@@ -17,7 +17,7 @@
+ public class ClientSableInterpolationState {
+     public static final boolean RENDER_INTERPOLATION_BOUNDS = false;
+ 
+-    private final Minecraft minecraft = Minecraft.getInstance();
++    private static final double EXPECTED_UPDATE_MS = 50.0;
+ 
+     /**
+      * The most recent tick we have received from the server
+@@ -38,12 +38,8 @@ public class ClientSableInterpolationState {
+     /**
+      * The running estimate we have of the server tick speed, as a multiplier of the 20tps expected
+      */
+-    private double estimatedServerTickSpeed;
+-
+-    /**
+-     * The latest information from the server we have on the spacing between the latest server update and the previous one
+-     */
+-    private float serverMsFromLastUpdate;
++    private double estimatedServerTickSpeed = 1.0;
++    private double estimatedUpdateMs = EXPECTED_UPDATE_MS;
+ 
+     /**
+      * If we should be receiving consistent updates from the server regarding the interpolation tick
+@@ -64,16 +60,20 @@ public void tick() {
+             return;
+         }
+ 
+-        final float expectedMsBetween = 50.0f;
+-
+-        if (!this.stopped) {
+-            this.estimatedServerTickSpeed = Mth.lerp(0.05, this.estimatedServerTickSpeed, expectedMsBetween / Math.max(1, this.serverMsFromLastUpdate));
+-        }
+-
+-        this.interpolationTick += this.estimatedServerTickSpeed;
+-        this.interpolationTick = Mth.clamp(this.interpolationTick, this.mostRecentTick - this.getInterpolationDelay(), this.mostRecentTick + 1.5);
+-
+-        this.latestDelay = this.mostRecentTick - this.interpolationTick + this.getInterpolationDelay();
++        final double delay = this.getInterpolationDelay();
++        final double phaseError = this.mostRecentTick - this.interpolationTick;
++        // Ease back toward the configured delay when packets arrive unevenly.
++        final double maxCorrection = this.estimatedServerTickSpeed * 0.25;
++        final double correction = Mth.clamp(phaseError * 0.1, -maxCorrection, maxCorrection);
++        // Leave room to catch up gradually when several snapshots arrive together.
++        final double catchUpWindow = Math.max(delay, 3.0);
++        this.interpolationTick = Mth.clamp(
++                this.interpolationTick + this.estimatedServerTickSpeed + correction,
++                this.mostRecentTick - catchUpWindow,
++                this.mostRecentTick + delay + SubLevelSnapshotInterpolator.MAX_EXTRAPOLATION_TICKS
++        );
++
++        this.latestDelay = this.mostRecentTick - this.interpolationTick + delay;
+ 
+         this.lastInterpolationTick = this.mostRecentInterpolationTick;
+         this.mostRecentInterpolationTick = this.getTickPointer();
+@@ -118,16 +118,22 @@ public double getInterpolationDelay() {
+     public void receiveInfo(final int msSinceLast, final int gameTick, final boolean stopped) {
+         if (gameTick < this.mostRecentTick) return;
+ 
++        // Limit the impact of a long stall on the clock after the server resumes.
++        final double interval = Mth.clamp(msSinceLast, 1.0, 500.0);
+         if (!this.receivedFirstUpdate || this.stopped && !stopped) {
+-            this.interpolationTick = gameTick;
+-            this.estimatedServerTickSpeed = 1.0f;
+-
++            this.interpolationTick = Math.max(this.interpolationTick, gameTick);
++            this.estimatedUpdateMs = Math.max(EXPECTED_UPDATE_MS, interval);
++            this.estimatedServerTickSpeed = EXPECTED_UPDATE_MS / this.estimatedUpdateMs;
+             this.receivedFirstUpdate = true;
++        } else if (!stopped && gameTick > this.mostRecentTick) {
++            // Average intervals once per server update. Averaging rates makes short bursts
++            // disproportionately fast and reusing a stalled interval on every client tick prolongs it.
++            this.estimatedUpdateMs = Mth.lerp(0.125, this.estimatedUpdateMs, interval);
++            this.estimatedServerTickSpeed = EXPECTED_UPDATE_MS / this.estimatedUpdateMs;
+         }
+ 
+         this.stopped = stopped;
+         this.mostRecentTick = gameTick;
+-        this.serverMsFromLastUpdate = msSinceLast;
+     }
+ 
+     public boolean isStopped() {
+diff --git a/common/src/main/java/dev/ryanhcode/sable/network/client/SubLevelSnapshotInterpolator.java b/common/src/main/java/dev/ryanhcode/sable/network/client/SubLevelSnapshotInterpolator.java
+index ac699e8..fdf14f1 100644
+--- a/common/src/main/java/dev/ryanhcode/sable/network/client/SubLevelSnapshotInterpolator.java
++++ b/common/src/main/java/dev/ryanhcode/sable/network/client/SubLevelSnapshotInterpolator.java
+@@ -13,6 +13,7 @@
+  * Manages snapshot interpolation for client sub-levels.
+  */
+ public class SubLevelSnapshotInterpolator {
++    static final double MAX_EXTRAPOLATION_TICKS = 1.0;
+ 
+     /**
+      * The buffer of snapshots to interpolate between
+@@ -60,7 +61,7 @@ public void getSampleAt(final double gameTick, final Pose3d dest) {
+                 if (beforeBeforeIndex >= 0 && !this.stopped) {
+                     final Snapshot beforeBefore = this.buffer.get(beforeBeforeIndex);
+ 
+-                    final double deadReckoningTicks = Mth.clamp(gameTick - before.gameTick, 0, 1);
++                    final double deadReckoningTicks = Mth.clamp(gameTick - before.gameTick, 0, MAX_EXTRAPOLATION_TICKS);
+                     final double fraction = deadReckoningTicks / (before.gameTick - beforeBefore.gameTick);
+ 
+                     dest.set(beforeBefore.pose)
+diff --git a/common/src/main/resources/sable.mixins.json b/common/src/main/resources/sable.mixins.json
+index 64e9e40..cf70d7d 100644
+--- a/common/src/main/resources/sable.mixins.json
++++ b/common/src/main/resources/sable.mixins.json
+@@ -15,7 +15,6 @@
+     "admitted.EntityMovementStateMixin",
+     "admitted.LevelCollisionStateMixin",
+     "admitted.LivingEntityMovementStateMixin",
+-    "admitted.ServerPlayerPlatformMotionMixin",
+     "admitted.VoxelShapeIterationMixin",
+     "admitted.PlayerFreezeStateMixin",
+     "admitted.ServerPlayerFreezeMixin",
+diff --git a/forge/src/port/java/dev/ryanhcode/sable/admitted/ServerPlayerPlatformMotionMixin.java b/forge/src/port/java/dev/ryanhcode/sable/admitted/ServerPlayerPlatformMotionMixin.java
+deleted file mode 100644
+index b9168dd..0000000
+--- a/forge/src/port/java/dev/ryanhcode/sable/admitted/ServerPlayerPlatformMotionMixin.java
++++ /dev/null
+@@ -1,48 +0,0 @@
+-package dev.ryanhcode.sable.mixin.admitted;
+-
+-import dev.ryanhcode.sable.Sable;
+-import dev.ryanhcode.sable.companion.math.JOMLConversion;
+-import dev.ryanhcode.sable.companion.math.Pose3dc;
+-import dev.ryanhcode.sable.sublevel.SubLevel;
+-import net.minecraft.server.level.ServerPlayer;
+-import net.minecraft.server.network.ServerGamePacketListenerImpl;
+-import net.minecraft.world.phys.Vec3;
+-import org.joml.Vector3d;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Unique;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-@Mixin(ServerGamePacketListenerImpl.class)
+-public abstract class ServerPlayerPlatformMotionMixin {
+-    @org.spongepowered.asm.mixin.Shadow public ServerPlayer player;
+-    @Unique private final Vector3d sable$trackedSubLevelPos = new Vector3d();
+-
+-    /*
+-     * Forge 1.20.1 drives the player through this listener's tick and restores
+-     * firstGoodX/Y/Z immediately after ServerPlayer#doTick. Applying after that
+-     * restore is the first target-backed point where inherited platform motion
+-     * is not overwritten again in the same tick.
+-     */
+-    @Inject(method = "tick", at = @At(value = "INVOKE",
+-            target = "Lnet/minecraft/server/level/ServerPlayer;absMoveTo(DDDFF)V",
+-            shift = At.Shift.AFTER))
+-    private void sable$inheritTrackedPlatformMotion(final CallbackInfo ci) {
+-        final SubLevel tracking = Sable.HELPER.getTrackingSubLevel(this.player);
+-        if (tracking == null || tracking.isRemoved()) return;
+-
+-        final Vector3d center = JOMLConversion.getAABBCenter(
+-                this.player.getBoundingBox(), this.sable$trackedSubLevelPos);
+-        final double oldX = center.x;
+-        final double oldY = center.y;
+-        final double oldZ = center.z;
+-        final Pose3dc pose = tracking.logicalPose();
+-        final Pose3dc lastPose = tracking.lastPose();
+-        final Vector3d moved = pose.transformPosition(lastPose.transformPositionInverse(center, center));
+-        final Vec3 position = this.player.position();
+-        final Vec3 expected = new Vec3(
+-                position.x + moved.x - oldX, position.y + moved.y - oldY, position.z + moved.z - oldZ);
+-        this.player.setPos(expected.x, expected.y, expected.z);
+-    }
+-}
+diff --git a/forge/src/port/resources/sable.refmap.json b/forge/src/port/resources/sable.refmap.json
+index 7adccfc..c4615a1 100644
+--- a/forge/src/port/resources/sable.refmap.json
++++ b/forge/src/port/resources/sable.refmap.json
+@@ -432,10 +432,6 @@
+       "maybeTeleportTo": "Lnet/minecraft/world/entity/ai/goal/FollowOwnerGoal;m_25303_(III)Z",
+       "Lnet/minecraft/world/entity/ai/goal/FollowOwnerGoal;canTeleportTo(Lnet/minecraft/core/BlockPos;)Z": "Lnet/minecraft/world/entity/ai/goal/FollowOwnerGoal;m_25307_(Lnet/minecraft/core/BlockPos;)Z"
+     },
+-    "dev/ryanhcode/sable/mixin/admitted/ServerPlayerPlatformMotionMixin": {
+-      "Lnet/minecraft/server/level/ServerPlayer;absMoveTo(DDDFF)V": "Lnet/minecraft/server/level/ServerPlayer;m_19890_(DDDFF)V",
+-      "tick": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_9933_()V"
+-    },
+     "dev/ryanhcode/sable/mixin/entity/entities_turn_with_sub_levels/GameRendererMixin": {
+       "renderLevel": "Lnet/minecraft/client/renderer/GameRenderer;m_109089_(FJLcom/mojang/blaze3d/vertex/PoseStack;)V"
+     },
+@@ -1314,10 +1310,6 @@
+         "maybeTeleportTo": "Lnet/minecraft/world/entity/ai/goal/FollowOwnerGoal;m_25303_(III)Z",
+         "Lnet/minecraft/world/entity/ai/goal/FollowOwnerGoal;canTeleportTo(Lnet/minecraft/core/BlockPos;)Z": "Lnet/minecraft/world/entity/ai/goal/FollowOwnerGoal;m_25307_(Lnet/minecraft/core/BlockPos;)Z"
+       },
+-      "dev/ryanhcode/sable/mixin/admitted/ServerPlayerPlatformMotionMixin": {
+-        "Lnet/minecraft/server/level/ServerPlayer;absMoveTo(DDDFF)V": "Lnet/minecraft/server/level/ServerPlayer;m_19890_(DDDFF)V",
+-        "tick": "Lnet/minecraft/server/network/ServerGamePacketListenerImpl;m_9933_()V"
+-      },
+       "dev/ryanhcode/sable/mixin/entity/entities_turn_with_sub_levels/GameRendererMixin": {
+         "renderLevel": "Lnet/minecraft/client/renderer/GameRenderer;m_109089_(FJLcom/mojang/blaze3d/vertex/PoseStack;)V"
+       },
+diff --git a/forge/src/test/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationStateTest.java b/forge/src/test/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationStateTest.java
+new file mode 100644
+index 0000000..3a1ac4a
+--- /dev/null
++++ b/forge/src/test/java/dev/ryanhcode/sable/network/client/ClientSableInterpolationStateTest.java
+@@ -0,0 +1,73 @@
++package dev.ryanhcode.sable.network.client;
++
++import org.junit.jupiter.api.Test;
++
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++
++final class ClientSableInterpolationStateTest {
++
++    @Test
++    void holdsOneTickAheadDuringAStallAndKeepsMovingWhenUpdatesResume() {
++        final ClientSableInterpolationState state = new ClientSableInterpolationState() {
++            @Override
++            public double getInterpolationDelay() {
++                return 1.5;
++            }
++        };
++
++        state.receiveInfo(50, 100, false);
++        for (int frame = 0; frame < 20; frame++) {
++            state.tick();
++            assertTrue(state.getTickPointer() <= 101.0);
++        }
++        assertEquals(101.0, state.getTickPointer());
++
++        state.receiveInfo(1000, 101, false);
++        state.receiveInfo(1, 100, false);
++        state.tick();
++        assertTrue(state.getTickPointer() > 101.0);
++        assertTrue(state.getTickPointer() <= 102.0);
++    }
++
++    @Test
++    void resumingFromAStopDoesNotRewindTheClock() {
++        final ClientSableInterpolationState state = new ClientSableInterpolationState() {
++            @Override
++            public double getInterpolationDelay() {
++                return 1.5;
++            }
++        };
++
++        state.receiveInfo(50, 100, true);
++        for (int frame = 0; frame < 20; frame++) {
++            state.tick();
++        }
++        final double stoppedAt = state.getTickPointer();
++
++        state.receiveInfo(50, 101, false);
++        assertTrue(state.getTickPointer() >= stoppedAt);
++    }
++
++    @Test
++    void catchesUpGraduallyWhenThreeUpdatesArriveTogether() {
++        final ClientSableInterpolationState state = new ClientSableInterpolationState() {
++            @Override
++            public double getInterpolationDelay() {
++                return 1.5;
++            }
++        };
++
++        state.receiveInfo(250, 100, false);
++        state.tick();
++        final double beforeBurst = state.getTickPointer();
++
++        for (int tick = 101; tick <= 103; tick++) {
++            state.receiveInfo(1, tick, false);
++        }
++        state.tick();
++
++        final double advance = state.getTickPointer() - beforeBurst;
++        assertTrue(advance > 0.0 && advance < 0.5, "Sampling clock jumped by " + advance);
++    }
++}
