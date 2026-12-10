@@ -18,7 +18,7 @@ if ! git -C "$checkout" cat-file -e "$revision^{commit}" 2>/dev/null; then
 fi
 git -C "$checkout" checkout --detach "$revision"
 
-"$root/gradlew" -p "$checkout" -I "$root/gradle/sable-dependencies.init.gradle" :forge:reobfJar --no-daemon "$@"
+CI=true "$root/gradlew" -p "$checkout" -I "$root/gradle/sable-dependencies.init.gradle" :forge:reobfJar --no-daemon "$@"
 
 jar="$artifact-$version.jar"
 mkdir -p "$repository"

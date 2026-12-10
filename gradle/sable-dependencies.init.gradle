@@ -10,3 +10,10 @@ gradle.beforeProject { project ->
         }
     }
 }
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.resolutionStrategy.eachPlugin {
+        if (requested.id.id == 'net.neoforged.moddev.legacyforge') {
+            useVersion('2.0.148')
+        }
+    }
+}

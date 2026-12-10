@@ -3,7 +3,10 @@ java {
 }
 
 legacyForge {
-    version = "${minecraft_version}-${forge_version}"
+    enable {
+        forgeVersion = "${minecraft_version}-${forge_version}"
+        disableRecompilation = true
+    }
 
     parchment {
         minecraftVersion = minecraft_version
