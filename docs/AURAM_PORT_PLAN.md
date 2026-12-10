@@ -76,3 +76,17 @@ Start renderer debugging in `AeroMixinPlugin`, `SodiumWorldRendererMixin`, and `
 Record the fork commit, pack revision, dependency jar hashes, effective shaderpack and backend, client and server logs, and the save used for the restart test. Compare frame times and server tick times on the same flight route against the copied pack before adding the port.
 
 Update the inherited game-test workflow to run Forge on Java 17. Route release artifacts to AuramMods. The reference bundle's `publishMods` targets the original project's CurseForge, Modrinth, and Discord destinations. Keep the MIT code notices, account for Sable's separate PolyForm Shield terms, and use cleared or replacement assets for pack distribution. The three modules' `common/src/main/resources/assets` trees have a separate all-rights-reserved license. [Fork license](../LICENSE.md) · [Sable candidate license](https://github.com/DieuDeGlace/sable-1.20.1-ChatGPT/blob/ca2b6453cdd98f38c486a8cde2e0ef4fd2fc1d90/LICENSE.md)
+
+### Runtime dependency pins
+
+Auram revision 1491 uses Forge 47.4.10, Create 6.0.8, Flywheel 1.0.5, Ponder 1.0.91, and AuramCore 1.0.323. The Aeronautics bundle contains Simulated, Aeronautics, and Offroad. Keep the following jars alongside the bundle.
+
+| Jar | Install on | SHA-256 |
+| --- | --- | --- |
+| `sable-forge-1.20.1-2.0.5-port.1.jar` | Client and server | `6be1184f6db8e7f901a12f9041d4918536e34a09ed43fe49176f303a0c5ddf29` |
+| `Veil-forge-1.20.1-1.0.0.296-slim.jar` | Client and server | `296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492` |
+| `oculus-flywheel-compat-Forge-2.0.3.jar` | Client | `f66f523553a14b07965f007c11dcb8624d4117025e4ce1ffd470171c6fda340e` |
+
+- Build Sable with [`scripts/build-sable-forge`](../scripts/build-sable-forge). The script checks out the pinned Forge backport and prints the location of its reobfuscated jar. The archive contains Sable's PolyForm Shield license and the notices for Companion, Rapier, and other bundled dependencies. [Pinned source](https://github.com/DieuDeGlace/sable-1.20.1-ChatGPT/tree/ca2b6453cdd98f38c486a8cde2e0ef4fd2fc1d90)
+- Use the Slim Veil artifact with Sable's nested Molang Compiler. The Veil artifact includes its LGPL 3.0 license. [Veil Slim jar](https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/1.0.0.296/Veil-forge-1.20.1-1.0.0.296-slim.jar) · [Veil source archive](https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/1.0.0.296/Veil-forge-1.20.1-1.0.0.296-sources.jar)
+- Use the Oculus Flywheel compatibility patch for shader-enabled instancing with AuramBliss. The 2.0.3 Forge metadata identifies its MIT license. [IrisFLW release](https://modrinth.com/mod/iris-flw-compat/version/dE1A45cG) · [IrisFLW source and license](https://github.com/leon-o/iris-flw-compat)
