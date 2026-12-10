@@ -407,8 +407,8 @@ def mounted_potato_cannon():
     return scene
 
 
-def assembler_intro():
-    scene = Structure((5, 5, 5))
+def assembler_intro(depth=5):
+    scene = Structure((5, 5, depth))
     scene.floor(5, 5)
     scene.fill((3, 1, 1), (3, 1, 3), "minecraft:cut_copper")
     scene.fill((3, 2, 3), (3, 4, 3), "minecraft:oxidized_cut_copper")
@@ -457,7 +457,7 @@ def assembler_showcase():
     scene.place((6, 2, 8), "simulated:physics_assembler", face="floor", facing="west")
     scene.place((7, 3, 8), "simulated:blue_portable_engine", facing="east")
     for z in (7, 9):
-        scene.place((9, 2, z), "simulated:directional_gearshift", axis="x")
+        scene.place((9, 2, z), "simulated:directional_gearshift", facing="north", axis_along_first="true")
         scene.place((9, 3, z), "minecraft:lever", face="floor", facing="west")
         scene.place((10, 2, z), "create:encased_fan", facing="east")
 
@@ -601,6 +601,219 @@ def docking_station():
     return scene
 
 
+def portable_engine():
+    scene = Structure((5, 3, 5))
+    scene.floor(5, 5)
+    scene.fill((2, 1, 1), (2, 1, 3), "minecraft:cut_copper")
+    scene.place((2, 2, 1), "simulated:red_portable_engine", facing="south")
+    scene.place((2, 2, 2), "create:shaft", axis="z")
+    scene.place((2, 2, 3), "create:speedometer", facing="south")
+    return scene
+
+
+def directional_gearshift():
+    scene = Structure((6, 2, 5))
+    scene.floor(6, 5)
+    scene.fill((1, 1, 2), (5, 1, 2), "create:shaft", axis="x")
+    for x in (1, 5):
+        scene.place((x, 1, 2), "create:cogwheel", axis="x")
+    scene.place((3, 1, 2), "simulated:directional_gearshift", facing="north", axis_along_first="true")
+    for z, direction in ((0, "south"), (4, "north")):
+        scene.place((3, 1, z), "minecraft:lever", face="floor", facing=direction)
+    for z in (1, 3):
+        scene.place((3, 1, z), "minecraft:redstone_wire", north="side", south="side")
+    return scene
+
+
+def analog_transmission():
+    scene = Structure((6, 3, 6))
+    scene.floor(6, 5)
+    scene.place((2, 1, 0), "create:analog_lever", face="floor", facing="south")
+    scene.place((2, 1, 1), "minecraft:redstone_wire", north="side", south="side")
+    scene.place((2, 1, 2), "simulated:analog_transmission", axis="x")
+    scene.place((2, 2, 2), "create:cogwheel", axis="x")
+    for y in (1, 2):
+        scene.place((0, y, 2), "create:speedometer", facing="west")
+        scene.place((1, y, 2), "create:shaft", axis="x")
+        scene.place((0, y, 0), "simulated:analog_transmission" if y == 2 else "create:cogwheel", axis="x")
+    scene.fill((3, 1, 2), (4, 1, 2), "create:shaft", axis="x")
+    scene.place((5, 1, 2), "create:creative_motor", facing="west")
+    scene.fill((3, 1, 0), (3, 1, 1), "create:brass_casing")
+    scene.fill((2, 1, 3), (2, 1, 5), "create:shaft", axis="z")
+    scene.fill((3, 1, 5), (4, 1, 5), "create:shaft", axis="x")
+    scene.place((2, 1, 5), "create:gearbox", axis="y")
+    scene.place((4, 0, 5), "create:large_cogwheel", axis="x")
+    return scene
+
+
+def steering_intro():
+    scene = Structure((5, 6, 5))
+    scene.floor(5, 5)
+    scene.place((2, 2, 2), "simulated:steering_wheel", facing="north", on_floor="true")
+    scene.place((2, 2, 1), "create:brown_seat")
+    scene.place((2, 1, 2), "create:gearbox", axis="y")
+    scene.place((2, 1, 3), "create:gearbox", axis="y")
+    scene.place((2, 2, 3), "create:mechanical_bearing", facing="up")
+    scene.fill((2, 3, 2), (2, 4, 4), "simulated:white_symmetric_sail", axis="x")
+    scene.place((2, 3, 3), "create:brass_casing")
+    scene.place((2, 5, 4), "simulated:yellow_symmetric_sail", axis="x")
+    return scene
+
+
+def steering_comparator():
+    scene = Structure((5, 2, 5))
+    scene.floor(5, 5)
+    scene.place((2, 1, 2), "simulated:steering_wheel", facing="north", on_floor="true")
+    for x, comparison, display, color in ((1, "east", 0, "blue"), (3, "west", 4, "yellow")):
+        scene.place((x, 1, 2), "minecraft:comparator", facing=comparison)
+        scene.place((display, 1, 2), f"create:{color}_nixie_tube", facing="north")
+    scene.place((2, 1, 3), "minecraft:redstone_wire", north="side", south="side")
+    scene.place((2, 1, 4), "minecraft:redstone_lamp")
+    return scene
+
+
+def torsion_spring():
+    scene = Structure((7, 4, 5))
+    scene.fill((1, 0, 0), (5, 0, 4), "create:andesite_casing")
+    scene.fill((4, 1, 2), (6, 1, 2), "create:shaft", axis="x")
+    scene.place((6, 1, 2), "create:cogwheel", axis="x")
+    scene.place((6, 0, 3), "create:large_cogwheel", axis="x")
+    scene.place((3, 1, 2), "simulated:torsion_spring", facing="west")
+    scene.place((2, 1, 2), "create:shaft", axis="x")
+    scene.place((1, 1, 2), "create:mechanical_bearing", facing="west")
+    scene.fill((0, 1, 2), (0, 3, 2), "minecraft:stripped_birch_log", axis="y")
+    scene.place((0, 3, 2), "minecraft:cut_copper")
+    for x, z in ((3, 0), (5, 0), (4, 4)):
+        scene.place((x, 1, z), "minecraft:lever", face="floor", facing="north")
+    for x, z in ((2, 0), (2, 1), (3, 1), (5, 1), (3, 3), (4, 3), (3, 4)):
+        scene.place((x, 1, z), "minecraft:redstone_wire", east="side", west="side")
+    return scene
+
+
+def auger_intro():
+    scene = Structure((5, 4, 6))
+    scene.floor(5, 5)
+    scene.fill((2, 1, 1), (2, 1, 4), "create:andesite_casing")
+    for z, section in enumerate(("end", "middle", "middle", "front"), 1):
+        scene.place((2, 2, z), "simulated:auger_shaft", axis="z", section=section)
+    scene.place((2, 1, 5), "create:cogwheel", axis="z")
+    scene.place((2, 2, 5), "create:cogwheel", axis="z")
+    scene.place((1, 0, 5), "create:large_cogwheel", axis="z")
+    scene.place((1, 1, 4), "create:depot")
+    return scene
+
+
+def auger_extracting():
+    scene = Structure((8, 3, 7))
+    scene.floor(7, 7)
+    scene.fill((2, 1, 1), (4, 2, 1), "minecraft:warped_planks")
+    for y in (1, 2):
+        scene.place((2, y, 2), "create:deployer", facing="south")
+        scene.place((3, y, 2), "create:mechanical_harvester", facing="south")
+        scene.place((4, y, 2), "create:deployer", facing="south")
+        scene.place((2, y, 3), "create:cogwheel", axis="z")
+        scene.place((4, y, 3), "create:cogwheel", axis="z")
+        for z, section in enumerate(("end", "middle", "front"), 3):
+            scene.place((3, y, z), "simulated:auger_shaft", axis="z", section=section)
+    scene.place((2, 1, 5), "create:depot")
+    scene.fill((5, 1, 3), (7, 1, 3), "create:shaft", axis="x")
+    scene.place((7, 1, 4), "create:cogwheel", axis="z")
+    scene.place((7, 0, 3), "create:large_cogwheel", axis="x")
+    return scene
+
+
+def nozzle_hovercraft():
+    scene = Structure((15, 5, 9))
+    scene.fill((5, 0, 0), (13, 0, 8), "minecraft:smooth_stone")
+    scene.fill((0, 0, 0), (4, 0, 8), "minecraft:water", level="0")
+    scene.fill((14, 0, 0), (14, 4, 8), "minecraft:prismarine_bricks")
+    scene.fill((7, 3, 3), (12, 3, 5), "minecraft:stripped_dark_oak_log", axis="x")
+    for x, z in product((7, 13), (2, 6)):
+        scene.place((x, 2, z), "create:nozzle", facing="down")
+        scene.place((x, 3, z), "create:encased_fan", facing="down")
+    for x in (6, 12):
+        for z in (3, 5):
+            scene.place((x, 3, z), "create:large_cogwheel", axis="y")
+        for z in (2, 6):
+            scene.place((x, 4, z), "create:cogwheel", axis="x")
+    scene.fill((6, 3, 4), (12, 3, 4), "create:shaft", axis="x")
+    scene.fill((9, 4, 3), (10, 4, 3), "create:shaft", axis="x")
+    scene.place((8, 4, 3), "simulated:orange_portable_engine", facing="east")
+    scene.place((8, 4, 5), "simulated:physics_assembler", face="floor", facing="west")
+    return scene
+
+
+def symmetric_sail_windmill():
+    scene = Structure((5, 5, 5))
+    scene.floor(5, 5)
+    scene.place((2, 1, 2), "create:windmill_bearing", facing="up")
+    scene.place((2, 2, 2), "minecraft:stripped_spruce_log", axis="y")
+    for y in range(2, 5):
+        for x, z in ((1, 2), (2, 1), (3, 2), (2, 3)):
+            scene.place((x, y, z), "simulated:white_symmetric_sail", axis="x" if x == 2 else "z")
+    return scene
+
+
+def symmetric_sail_glider():
+    scene = Structure((98, 5, 9))
+    scene.fill((0, 0, 0), (95, 0, 8), "minecraft:grass_block")
+    scene.fill((87, 0, 2), (95, 0, 6), "minecraft:smooth_stone")
+    scene.fill((1, 1, 0), (80, 1, 7), "minecraft:grass_block")
+    for x in range(2, 78, 5):
+        scene.place((x, 1, 1), "minecraft:moss_block")
+        scene.place((x + 2, 1, 6), "minecraft:coarse_dirt")
+    scene.fill((86, 2, 4), (94, 2, 4), "minecraft:stripped_birch_log", axis="x")
+    scene.fill((90, 2, 1), (92, 2, 7), "create:white_sail", facing="up")
+    for z in (0, 8):
+        scene.place((91, 2, z), "create:white_sail", facing="up")
+    scene.place((88, 3, 4), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((86, 3, 4), "create:blue_seat")
+    scene.place((92, 3, 4), "simulated:blue_portable_engine", facing="east")
+    scene.place((93, 3, 4), "create:shaft", axis="x")
+    scene.place((94, 3, 4), "create:mechanical_bearing", facing="down")
+    scene.place((94, 4, 4), "simulated:steering_wheel", facing="west", on_floor="true")
+    scene.place((94, 2, 4), "create:brass_casing")
+    scene.fill((95, 2, 4), (96, 4, 4), "simulated:blue_symmetric_sail", axis="z")
+    scene.place((93, 2, 4), "create:gearbox", axis="y")
+    for z in (3, 5):
+        scene.place((93, 2, z), "simulated:analog_transmission", axis="z")
+    scene.fill((93, 2, 6), (93, 2, 7), "create:shaft", axis="z")
+    scene.fill((94, 2, 5), (94, 2, 7), "create:cogwheel", axis="z")
+    return scene
+
+
+def honey_glue_intro():
+    scene = assembler_intro(depth=6)
+    scene.blocks.pop((1, 2, 2))
+    scene.place((1, 1, 2), "create:mechanical_piston", facing="east")
+    scene.fill((1, 1, 3), (1, 1, 5), "create:shaft", axis="z")
+    scene.place((2, 0, 5), "create:large_cogwheel", axis="z")
+    scene.fill((1, 2, 2), (2, 2, 2), "create:piston_extension_pole", facing="east")
+    scene.place((3, 1, 2), "minecraft:bricks")
+    scene.place((3, 2, 2), "create:mechanical_piston_head", facing="east")
+    return scene
+
+
+def honey_glue_vehicle():
+    scene = Structure((9, 8, 9))
+    scene.floor(9, 9)
+    scene.fill((3, 3, 1), (5, 3, 7), "minecraft:stripped_mangrove_log", axis="z")
+    scene.place((4, 4, 2), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((4, 4, 4), "create:gearbox", axis="y")
+    scene.place((4, 4, 5), "create:clutch", axis="z", powered="true")
+    scene.place((4, 4, 6), "simulated:red_portable_engine", facing="north")
+    scene.place((4, 5, 5), "minecraft:lever", face="floor", facing="north", powered="true")
+    for x, z in product((2, 6), (2, 6)):
+        for y, wheel_z in ((2, z), (3, z - 1), (3, z + 1), (4, z)):
+            scene.place((x, y, wheel_z), "minecraft:black_wool")
+        scene.place((x, 3, z), "create:brass_casing")
+    for left, right in ((1, 3), (5, 7)):
+        scene.fill((left, 6, 2), (right, 6, 6), "minecraft:spruce_planks")
+        scene.fill((left, 7, 2), (left, 7, 4), "minecraft:oak_fence")
+        scene.place((right, 7, 3), "minecraft:barrel", facing="up")
+    return scene
+
+
 def main():
     forge = ROOT / "offroad/forge/src/main/resources/assets/offroad/ponder/borehead_bearing"
     for name, build in (
@@ -636,6 +849,19 @@ def main():
         ("swivel_bearing/passthrough", swivel_passthrough),
         ("rope", rope_training),
         ("docking_connector", docking_station),
+        ("portable_engine", portable_engine),
+        ("directional_gearshift", directional_gearshift),
+        ("analog_transmission", analog_transmission),
+        ("steering_wheel/intro", steering_intro),
+        ("steering_wheel/comparator", steering_comparator),
+        ("torsion_spring", torsion_spring),
+        ("auger_shaft/intro", auger_intro),
+        ("auger_shaft/extracting", auger_extracting),
+        ("nozzle", nozzle_hovercraft),
+        ("symmetric_sail/windmill", symmetric_sail_windmill),
+        ("symmetric_sail/main", symmetric_sail_glider),
+        ("honey_glue/intro", honey_glue_intro),
+        ("honey_glue/super_glue", honey_glue_vehicle),
     ):
         build().write(forge / f"{name}.nbt")
 
