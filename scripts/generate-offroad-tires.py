@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Auram's Offroad tire models from the in-game tire radii."""
+"""Generate Auram's Offroad machine and tire models."""
 
 import json
 import math
@@ -15,7 +15,7 @@ MODELS = (
 SEGMENTS = 20
 MODEL_ROOT = (
     Path(__file__).resolve().parents[1]
-    / "offroad/forge/src/main/resources/assets/offroad/models/item"
+    / "offroad/forge/src/main/resources/assets/offroad/models"
 )
 TEXTURES = {
     "sidewall": "minecraft:block/black_concrete",
@@ -24,6 +24,37 @@ TEXTURES = {
     "rim": "minecraft:block/iron_block",
     "hub": "create:block/brass_block",
 }
+MACHINE_TEXTURES = {
+    "case": "create:block/andesite_casing",
+    "plate": "minecraft:block/iron_block",
+    "steel": "minecraft:block/polished_deepslate",
+    "brass": "create:block/brass_block",
+    "lamp": "minecraft:block/white_concrete",
+    "particle": "create:block/andesite_casing",
+}
+FACES = ("down", "up", "north", "south", "west", "east")
+
+
+def cuboid(start: tuple, end: tuple, texture: str) -> dict:
+    return {
+        "from": start,
+        "to": end,
+        "faces": {face: {"texture": f"#{texture}", "uv": (0, 0, 16, 16)} for face in FACES},
+    }
+
+
+def write_model(path: str, model: dict) -> None:
+    destination = MODEL_ROOT / f"{path}.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
+
+
+def write_block(path: str, *elements: dict) -> None:
+    write_model(f"block/{path}", {
+        "parent": "minecraft:block/block",
+        "textures": MACHINE_TEXTURES,
+        "elements": elements,
+    })
 
 
 def make_mesh(radius: float, width: float) -> str:
@@ -88,7 +119,7 @@ def make_mesh(radius: float, width: float) -> str:
 
 
 def write_tire(name: str, radius: float, width: float) -> None:
-    directory = MODEL_ROOT / name
+    directory = MODEL_ROOT / "item" / name
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "tire.obj").write_text(make_mesh(radius / 16, width / 16), encoding="utf-8")
     materials = "\n\n".join(f"newmtl {name}\nmap_Kd #{name}" for name in TEXTURES)
@@ -113,6 +144,63 @@ def write_tire(name: str, radius: float, width: float) -> None:
     (directory / "item.json").write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
 
 
+def write_wheel_mount() -> None:
+    case = cuboid((2, 1, 4), (14, 15, 16), "case")
+    flange = cuboid((4, 2, 2), (12, 14, 5), "steel")
+    pin = cuboid((6, 2, 7), (10, 5, 11), "brass")
+    write_block("wheel_mount/block", case, flange, pin)
+    write_block("wheel_mount/diode_left", cuboid((3, 11, 1), (5, 13, 2), "lamp"))
+    write_block("wheel_mount/diode_right", cuboid((11, 11, 1), (13, 13, 2), "lamp"))
+    write_block("wheel_mount/tele_outer", cuboid((5, 5, 0), (11, 11, 9), "steel"))
+    write_block("wheel_mount/tele_inner", cuboid((6, 6, -6), (10, 10, 7), "plate"))
+    write_block("wheel_mount/mount", cuboid((4, 4, -15), (12, 12, -10), "steel"),
+                cuboid((6, 6, -16), (10, 10, -13), "brass"))
+    write_block("wheel_mount/spring_upper", cuboid((6, 12, 0), (10, 16, 4), "brass"))
+    write_block("wheel_mount/spring_middle", cuboid((7, -1, 1), (9, 13, 3), "plate"))
+    write_block("wheel_mount/spring_lower", cuboid((6, -4, 0), (10, -1, 4), "steel"))
+    write_block("wheel_mount/item", case, flange,
+                cuboid((5, 5, -2), (11, 11, 3), "steel"),
+                cuboid((6, 6, -4), (10, 10, -1), "plate"))
+
+
+def write_borehead_bearing() -> None:
+    casing = cuboid((2, 2, 2), (14, 14, 13), "case")
+    collar = cuboid((3, 3, 12), (13, 13, 16), "steel")
+    rib_horizontal = cuboid((0, 6, 4), (16, 10, 11), "brass")
+    rib_vertical = cuboid((6, 0, 4), (10, 16, 11), "brass")
+    write_block("borehead_bearing/horizontal", casing, collar, rib_horizontal)
+    write_block("borehead_bearing/vertical", casing, collar, rib_vertical)
+    write_block("borehead_bearing/item", casing, collar, rib_horizontal,
+                cuboid((4, 4, 16), (12, 12, 17), "plate"))
+
+
+def write_rock_cutting_wheel() -> None:
+    base = cuboid((2, 2, 3), (14, 14, 15), "steel")
+    shoe_horizontal = cuboid((1, 5, 12), (15, 11, 16), "case")
+    shoe_vertical = cuboid((5, 1, 12), (11, 15, 16), "case")
+    write_block("rockcutting_wheel/block_horizontal", base, shoe_horizontal)
+    write_block("rockcutting_wheel/block_vertical", base, shoe_vertical)
+
+    teeth = []
+    for index, angle in enumerate((-45, -22.5, 0, 22.5)):
+        for start, end in (
+            ((-4, 7 - index * 0.02, 6), (20, 9 + index * 0.02, 10)),
+            ((6, 6.9 - index * 0.02, -4), (10, 9.1 + index * 0.02, 20)),
+        ):
+            tooth = cuboid(start, end, "plate")
+            tooth["rotation"] = {"origin": (8, 8, 8), "axis": "y", "angle": angle}
+            teeth.append(tooth)
+    write_block("rockcutting_wheel/wheel", *teeth,
+                cuboid((1, 6, 1), (15, 10, 15), "steel"),
+                cuboid((5, 5, 5), (11, 11, 11), "brass"))
+    write_block("rockcutting_wheel/item", base, shoe_horizontal,
+                cuboid((1, 4, 15), (15, 12, 17), "plate"),
+                cuboid((4, 3, 14), (12, 13, 18), "brass"))
+
+
 if __name__ == "__main__":
     for tire in MODELS:
         write_tire(*tire)
+    write_wheel_mount()
+    write_borehead_bearing()
+    write_rock_cutting_wheel()
