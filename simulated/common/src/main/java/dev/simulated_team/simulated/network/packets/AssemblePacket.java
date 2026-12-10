@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import dev.simulated_team.simulated.network.codec.PacketCodec;
 import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 
 public record AssemblePacket(BlockPos pos) implements SimPacket {
     public static final Type<AssemblePacket> TYPE = new Type<>(Simulated.path("assemble"), AssemblePacket.class);
@@ -25,10 +24,9 @@ public record AssemblePacket(BlockPos pos) implements SimPacket {
     }
 
     public void handle(final ServerPacketContext context) {
-        final ServerPlayer player = context.player();
-        final ServerLevel level = player.serverLevel();
+        final ServerLevel level = context.level();
 
-        if (player.canReach(this.pos, 4) &&
+        if (context.canReach(this.pos, 4) &&
                 level.getBlockEntity(this.pos) instanceof final PhysicsAssemblerBlockEntity assembler) {
             assembler.assembleOrDisassemble();
             SimStats.INTERACT_WITH_ASSEMBLER.awardTo(context.player());

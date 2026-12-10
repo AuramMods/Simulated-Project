@@ -50,7 +50,7 @@ public record PlaceSpringPacket(BlockPos parentPos, BlockPos childPos, Direction
         final BlockPos parentRelative = this.parentPos().relative(this.parentFacing);
         final BlockPos childRelative = this.childPos().relative(this.childFacing);
 
-        if (!player.canReach(childRelative, 4)) {
+        if (!ctx.canReach(childRelative, 4)) {
             return;
         }
 
