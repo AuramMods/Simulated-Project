@@ -9,6 +9,7 @@
     "diagram.VisualManagerImplMixin"
   ],
   "mixins": [
+    "compatibility.LeavesBeGonePlotMixin",
     "harvesters.BlockBreakingTileEntityMixin",
     "harvesters.SableHarvesterMixin",
     "harvesters.SableHarvesterTickerMixin",
