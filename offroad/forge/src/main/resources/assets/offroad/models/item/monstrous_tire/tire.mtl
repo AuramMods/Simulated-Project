@@ -1,0 +1,14 @@
+newmtl sidewall
+map_Kd #sidewall
+
+newmtl tread
+map_Kd #tread
+
+newmtl groove
+map_Kd #groove
+
+newmtl rim
+map_Kd #rim
+
+newmtl hub
+map_Kd #hub

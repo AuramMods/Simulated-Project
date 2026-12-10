@@ -1,0 +1,13 @@
+{
+  "loader": "forge:obj",
+  "model": "offroad:models/item/tire/tire.obj",
+  "automatic_culling": false,
+  "textures": {
+    "sidewall": "minecraft:block/black_concrete",
+    "tread": "minecraft:block/polished_blackstone",
+    "groove": "minecraft:block/polished_deepslate",
+    "rim": "minecraft:block/iron_block",
+    "hub": "create:block/brass_block",
+    "particle": "minecraft:block/black_concrete"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "loader": "forge:obj",
+  "model": "offroad:models/item/tire/tire.obj",
+  "automatic_culling": false,
+  "textures": {
+    "sidewall": "minecraft:block/black_concrete",
+    "tread": "minecraft:block/polished_blackstone",
+    "groove": "minecraft:block/polished_deepslate",
+    "rim": "minecraft:block/iron_block",
+    "hub": "create:block/brass_block",
+    "particle": "minecraft:block/black_concrete"
+  },
+  "transform": {
+    "translation": [
+      0,
+      0.5,
+      0
+    ]
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        60,
+        25,
+        0
+      ],
+      "scale": [
+        0.419,
+        0.419,
+        0.419
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.25139999999999996,
+        0.25139999999999996,
+        0.25139999999999996
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.419,
+        0.419,
+        0.419
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        60,
+        35,
+        0
+      ],
+      "scale": [
+        0.29329999999999995,
+        0.29329999999999995,
+        0.29329999999999995
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        65,
+        30,
+        0
+      ],
+      "scale": [
+        0.29329999999999995,
+        0.29329999999999995,
+        0.29329999999999995
+      ]
+    }
+  }
+}
