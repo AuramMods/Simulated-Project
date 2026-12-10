@@ -9,7 +9,8 @@
   "client": [
     "BlockRenderDispatcherMixin",
     "ForgeRenderTypeStageHandlerMixin",
-    "RenderTypeAccessor"
+    "RenderTypeAccessor",
+    "VeilImGuiImplMixin"
   ],
   "server": [],
   "injectors": {
