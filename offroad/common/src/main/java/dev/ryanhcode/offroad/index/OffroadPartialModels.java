@@ -2,6 +2,8 @@ package dev.ryanhcode.offroad.index;
 
 import dev.engine_room.flywheel.lib.model.baked.PartialModel;
 import dev.ryanhcode.offroad.Offroad;
+import dev.ryanhcode.offroad.content.components.TireLike;
+import java.util.List;
 
 public class OffroadPartialModels {
 
@@ -16,14 +18,13 @@ public class OffroadPartialModels {
 			SPRING_LOWER = block("wheel_mount/spring_lower"),
 			ROCK_CUTTING_WHEEL_WHEEL = block("rockcutting_wheel/wheel");
 
+	// Flywheel holds weak references until the model reload registers these locations.
+	private static final List<PartialModel> TIRE_MODELS = List.of(
+			TireLike.SMALL_TIRE, TireLike.TIRE, TireLike.LARGE_TIRE, TireLike.MONSTROUS_TIRE)
+			.stream().flatMap(tire -> tire.model().stream()).map(PartialModel::of).toList();
+
 	private static PartialModel block(final String path) {
 		return PartialModel.of(Offroad.path("block/" + path));
-	}
-	private static PartialModel entity(final String path) {
-		return PartialModel.of(Offroad.path("entity/" + path));
-	}
-	private static PartialModel item(final String path) {
-		return PartialModel.of(Offroad.path("item/" + path));
 	}
 
 	public static void init() {

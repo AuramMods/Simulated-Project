@@ -9,7 +9,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
-import java.util.function.Function;
 
 public record TireLike(float radius, Vec3 rotation, Vec3 offset, Optional<ResourceLocation> model, float minimumFriction) {
     public static final Codec<TireLike> CODEC = RecordCodecBuilder.create(
@@ -37,16 +36,10 @@ public record TireLike(float radius, Vec3 rotation, Vec3 offset, Optional<Resour
         this(radius, new Vec3(90, 0, 0), new Vec3(0, 0, 0), Optional.of(model), 0.0f);
     }
 
-    /*
-    public static final TireLike SMALL_TIRE = new TireLike(9.0f / 16.0f, Offroad.path("item/small_tire/block"));
+    public static final TireLike SMALL_TIRE = new TireLike(12.0f / 16.0f, Offroad.path("item/small_tire/block"));
     public static final TireLike TIRE = new TireLike(15.5f / 16.0f, Offroad.path("item/tire/block"));
     public static final TireLike LARGE_TIRE = new TireLike(1.0f + 4.0f / 16.0f, Offroad.path("item/large_tire/block"));
-    public static final TireLike MONSTROUS_TIRE = new TireLike(1.0f + 14.0f / 16.0f, Offroad.path("item/monstrous_tire/block"));
-    */
-    public static final TireLike SMALL_TIRE = new TireLike(12.0f / 16.0f);
-    public static final TireLike TIRE = new TireLike(15.5f / 16.0f);
-    public static final TireLike LARGE_TIRE = new TireLike(1.0f + 4.0f / 16.0f);
-    public static final TireLike MONSTROUS_TIRE = new TireLike(2.0f);
+    public static final TireLike MONSTROUS_TIRE = new TireLike(2.0f, Offroad.path("item/monstrous_tire/block"));
     public static final TireLike CRUSHING_WHEEL = new TireLike(1.0f);
     public static final TireLike WATER_WHEEL = new TireLike(1.0f);
     public static final TireLike FLYWHEEL = new TireLike(1.0f + 6.0f / 16.0f);
