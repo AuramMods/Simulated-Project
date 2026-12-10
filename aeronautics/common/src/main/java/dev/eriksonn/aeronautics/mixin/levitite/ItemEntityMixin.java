@@ -13,9 +13,9 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin extends Entity {
@@ -25,20 +25,19 @@ public abstract class ItemEntityMixin extends Entity {
 
     @Shadow public abstract ItemStack getItem();
 
-    @Inject(method = "getDefaultGravity", at = @At("HEAD"), cancellable = true)
-    private void aeronautics$levitatingGravity(final CallbackInfoReturnable<Double> cir) {
-        final Levitating component = AeroDataComponents.LEVITATING.get(this.getItem());
-        if (component != null) {
-            cir.setReturnValue(0d);
-        }
+    @ModifyConstant(method = "tick", constant = @Constant(doubleValue = -0.04d))
+    private double aeronautics$levitatingGravity(final double gravity) {
+        return AeroDataComponents.LEVITATING.has(this.getItem()) ? 0.0d : gravity;
     }
 
-    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/item/ItemEntity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"))
-    private void aeronautics$levitatingDragAndSparkles(final CallbackInfo ci) {
+    @ModifyArg(method = "tick", index = 1, at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/item/ItemEntity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V"))
+    private Vec3 aeronautics$levitatingDragAndSparkles(final Vec3 movement) {
         final Levitating component = AeroDataComponents.LEVITATING.get(this.getItem());
         if (component != null) {
             final float dragFraction = Mth.clamp(component.dragFraction(), 0, 1);
-            this.setDeltaMovement(this.getDeltaMovement().scale(dragFraction));
+            final Vec3 slowed = movement.scale(dragFraction);
+            this.setDeltaMovement(slowed);
 
             if (this.level().isClientSide && component.particle().isPresent()) {
                 if (this.level().random.nextFloat() < Mth.clamp(this.getItem().getCount() - 10, 5, 100) / 64f) {
@@ -46,6 +45,8 @@ public abstract class ItemEntityMixin extends Entity {
                     this.level().addParticle(component.particle().get(), ppos.x, ppos.y, ppos.z, 0, 0, 0);
                 }
             }
+            return slowed;
         }
+        return movement;
     }
 }
