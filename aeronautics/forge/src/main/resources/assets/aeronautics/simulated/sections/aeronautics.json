@@ -1,0 +1,11 @@
+{
+  "title": {
+    "text": {
+      "translate": "aeronautics.simulated_section.aeronautics"
+    },
+    "background": "#bb264450"
+  },
+  "sprite": "aeronautics:banner",
+  "priority": 1000,
+  "only_animate_on_hover": true
+}

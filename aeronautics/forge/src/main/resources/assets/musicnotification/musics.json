@@ -1,0 +1,36 @@
+{
+  "aeronautics:music/windstream": {
+    "title": "Windstream",
+    "album": "Auram Flight",
+    "author": "Auram",
+    "cover": "create_aeronautics",
+    "customId": "aeronautics:music.windstream"
+  },
+  "aeronautics:music/cirrus": {
+    "title": "Cirrus",
+    "album": "Auram Flight",
+    "author": "Auram",
+    "cover": "create_aeronautics",
+    "customId": "aeronautics:music.cirrus"
+  },
+  "aeronautics:music/glide": {
+    "title": "Glide",
+    "album": "Auram Flight",
+    "author": "Auram",
+    "cover": "create_aeronautics",
+    "customId": "aeronautics:music.glide"
+  },
+  "aeronautics:music/mammatus": {
+    "title": "Mammatus",
+    "album": "Auram Flight",
+    "author": "Auram",
+    "cover": "create_aeronautics",
+    "customId": "aeronautics:music.mammatus"
+  },
+  "aeronautics:music_disc.cloud_skipper": {
+    "title": "Cloud Skipper",
+    "album": "Auram Flight",
+    "author": "Auram",
+    "cover": "cloud_skipper"
+  }
+}

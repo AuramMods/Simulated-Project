@@ -8,13 +8,18 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 
-ROOT = (Path(__file__).resolve().parents[1]
-        / "aeronautics/forge/src/main/resources/assets/aeronautics/textures")
+ROOT = Path(__file__).resolve().parents[1] / "aeronautics/forge/src/main/resources/assets"
 TAU = 2 * math.pi
 
 
-def save(path, image, metadata=None):
-    destination = ROOT / f"{path}.png"
+def write_json(path, value):
+    destination = ROOT / f"{path}.json"
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
+
+
+def save(path, image, metadata=None, namespace="aeronautics"):
+    destination = ROOT / namespace / "textures" / f"{path}.png"
     destination.parent.mkdir(parents=True, exist_ok=True)
     image.save(destination)
     if metadata is not None:
@@ -114,6 +119,16 @@ def particles():
             draw.ellipse((x, y, x + 2, y + 2), fill=(94, 207, 192, 246 - 38 * frame))
         save(f"particle/levitite_splash{frame}", splash)
 
+    for name, frames in (
+        ("air_poof", [f"minecraft:generic_{frame}" for frame in range(7, -1, -1)]),
+        ("propeller_air_flow", [f"minecraft:generic_{frame}" for frame in range(7, -1, -1)]),
+        ("gust", [f"aeronautics:gust_{frame}" for frame in range(3)]),
+        ("hot_air_ember", ["aeronautics:hot_air_ember"]),
+        ("levitite_sparkle", [f"aeronautics:levitite{frame}" for frame in range(1, 9)]),
+        ("levitite_splash", [f"aeronautics:levitite_splash{frame}" for frame in range(1, 5)]),
+    ):
+        write_json(f"aeronautics/particles/{name}", {"textures": frames})
+
 
 def items_and_advancement():
     goggles = Image.new("RGBA", (16, 16))
@@ -148,6 +163,7 @@ def items_and_advancement():
     draw.point((7, 7), fill="#f5e9c3")
     draw.arc((2, 2, 13, 13), 194, 285, fill="#3b4954")
     save("item/music_disc_cloud_skipper", disc)
+    save("block/music_discs/aeronautics/music_disc_cloud_skipper", disc, namespace="amendments")
 
     powder = Image.new("RGBA", (16, 16))
     draw = ImageDraw.Draw(powder)
@@ -164,6 +180,49 @@ def items_and_advancement():
     save("gui/advancement", tile)
 
 
+def integration_assets():
+    write_json("minecraft/atlases/blocks", {"sources": [
+        {"type": "single", "resource": f"aeronautics:fluid/levitite_blend_{flow}"}
+        for flow in ("still", "flow")
+    ]})
+    write_json("minecraft/sounds", {"music.menu": {"sounds": [
+        {"name": "aeronautics:music.mammatus", "type": "event", "stream": True}
+    ]}})
+
+    write_json("aeronautics/simulated/search_aliases/balloon", {
+        "term": ["balloon", "hot air", "airship"],
+        "results": ["aeronautics:adjustable_burner", "aeronautics:steam_vent", "#aeronautics:shaftless_envelope"],
+    })
+    write_json("aeronautics/simulated/sections/aeronautics", {
+        "title": {"text": {"translate": "aeronautics.simulated_section.aeronautics"},
+                  "background": "#bb264450"},
+        "sprite": "aeronautics:banner",
+        "priority": 1000,
+        "only_animate_on_hover": True,
+    })
+
+    tracks = {}
+    for name in ("windstream", "cirrus", "glide", "mammatus"):
+        tracks[f"aeronautics:music/{name}"] = {
+            "title": name.capitalize(), "album": "Auram Flight", "author": "Auram",
+            "cover": "create_aeronautics", "customId": f"aeronautics:music.{name}",
+        }
+    tracks["aeronautics:music_disc.cloud_skipper"] = {
+        "title": "Cloud Skipper", "album": "Auram Flight", "author": "Auram", "cover": "cloud_skipper",
+    }
+    write_json("musicnotification/musics", tracks)
+    for cover, sky, balloon in (("create_aeronautics", "#284d5d", "#e4bd73"),
+                               ("cloud_skipper", "#3d3356", "#88bdc3")):
+        toast = Image.new("RGB", (20, 20), sky)
+        draw = ImageDraw.Draw(toast)
+        draw.rounded_rectangle((2, 13, 17, 16), radius=2, fill="#9fbac4")
+        draw.ellipse((5, 3, 14, 11), fill=balloon, outline="#423c40")
+        draw.line((7, 11, 8, 13), fill="#362e37")
+        draw.line((12, 11, 11, 13), fill="#362e37")
+        draw.rectangle((8, 13, 11, 14), fill="#91634e")
+        save(f"gui/sprites/toast/{cover}", toast, namespace="musicnotification")
+
+
 if __name__ == "__main__":
     crystal("levitite", ((15, 80, 73), (124, 223, 179)))
     crystal("pearlescent_levitite", ((74, 55, 113), (218, 186, 220)))
@@ -172,3 +231,4 @@ if __name__ == "__main__":
     heat_and_noise()
     particles()
     items_and_advancement()
+    integration_assets()
