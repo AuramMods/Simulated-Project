@@ -1,8 +1,8 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/oak_planks",
-    "twine": "minecraft:block/oak_planks"
+    "particle": "create:block/andesite_casing",
+    "rope": "simulated:block/rope_winch/winch_coil"
   },
   "elements": [
     {
@@ -18,7 +18,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -27,7 +27,7 @@
           ]
         },
         "up": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -36,7 +36,7 @@
           ]
         },
         "north": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -45,7 +45,7 @@
           ]
         },
         "south": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -54,7 +54,7 @@
           ]
         },
         "west": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -63,7 +63,7 @@
           ]
         },
         "east": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -95,7 +95,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -104,7 +104,7 @@
           ]
         },
         "up": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -113,7 +113,7 @@
           ]
         },
         "north": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -122,7 +122,7 @@
           ]
         },
         "south": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -131,7 +131,7 @@
           ]
         },
         "west": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -140,7 +140,7 @@
           ]
         },
         "east": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -172,7 +172,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -181,7 +181,7 @@
           ]
         },
         "up": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -190,7 +190,7 @@
           ]
         },
         "north": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -199,7 +199,7 @@
           ]
         },
         "south": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -208,7 +208,7 @@
           ]
         },
         "west": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -217,7 +217,7 @@
           ]
         },
         "east": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -249,7 +249,7 @@
       ],
       "faces": {
         "down": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -258,7 +258,7 @@
           ]
         },
         "up": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -267,7 +267,7 @@
           ]
         },
         "north": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -276,7 +276,7 @@
           ]
         },
         "south": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -285,7 +285,7 @@
           ]
         },
         "west": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,
@@ -294,7 +294,7 @@
           ]
         },
         "east": {
-          "texture": "#twine",
+          "texture": "#rope",
           "uv": [
             0,
             0,

@@ -399,13 +399,14 @@ def write_rope_parts():
 
     floor = box((1, 2, 1), (15, 4, 14), "case")
     case = [box((x, 4, 2), (x + 2, 14, 13), "steel") for x in (1, 13)]
-    windings = [box((x, 4, 4), (x + 1.4, 12, 12), "twine", ("x", 45)) for x in (4, 6, 8, 10)]
+    winding_material = {"rope": "simulated:block/rope_winch/winch_coil"}
+    windings = [box((x, 4, 4), (x + 1.4, 12, 12), "rope", ("x", 45)) for x in (4, 6, 8, 10)]
     spindle = box((0, 6, 6), (16, 10, 10), "iron")
     write("rope_winch/block_horizontal", floor, *case)
     write("rope_winch/block_vertical", box((2, 0, 1), (14, 2, 14), "case"), *case)
-    write("rope_winch/rope_coil", *windings, textures=materials)
+    write("rope_winch/rope_coil", *windings, textures=winding_material)
     write("rope_winch/shaft", spindle)
-    write("rope_winch/item", floor, *case, *windings, spindle, textures=materials)
+    write("rope_winch/item", floor, *case, *windings, spindle, textures=winding_material)
 
 
 def write_throttle_lever():

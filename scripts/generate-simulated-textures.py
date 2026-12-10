@@ -64,5 +64,80 @@ def portable_engine():
         save(f"block/portable_engine/{name}", tile)
 
 
+def fittings():
+    for dye, color in DYES.items():
+        panel = painted_plate(color)
+        save(f"block/handle/{dye}_handle", panel)
+
+        canvas = Image.new("RGB", (16, 16), color)
+        draw_canvas = ImageDraw.Draw(canvas)
+        for mark in range(0, 16, 4):
+            draw_canvas.line((mark, 0, mark, 15), fill=shade(ImageColor.getrgb(color), -21))
+            draw_canvas.point((mark + 1, 4), fill="#dcd1a8")
+            draw_canvas.point((mark + 1, 12), fill="#dcd1a8")
+        save(f"block/symmetric_sail/side_{dye}", canvas)
+
+        plate = Image.new("RGB", (32, 32))
+        for y in (0, 16):
+            for x in (0, 16):
+                plate.paste(panel.convert("RGB"), (x, y))
+        label = ImageDraw.Draw(plate)
+        label.rectangle((0, 12, 31, 21), fill=shade(ImageColor.getrgb(color), -17))
+        label.line((0, 12, 31, 12), fill=shade(ImageColor.getrgb(color), 33))
+        label.line((0, 21, 31, 21), fill=shade(ImageColor.getrgb(color), -35))
+        save(f"block/nameplate/{dye}_nameplate", plate)
+
+    save("block/handle/iron_handle", painted_plate("#89938f"))
+    save("block/handle/copper_handle", painted_plate("#b7795d"))
+
+
+def tethers_and_springs():
+    coil = Image.new("RGB", (16, 16), "#9b774d")
+    draw_coil = ImageDraw.Draw(coil)
+    for mark in range(-12, 16, 4):
+        draw_coil.line((0, mark, 15, mark + 11), fill="#c7a06a", width=2)
+        draw_coil.line((0, mark + 2, 15, mark + 13), fill="#624629", width=1)
+    save("block/rope_winch/winch_coil", coil)
+    strip = Image.new("RGB", (16, 32))
+    strip.paste(coil, (0, 0))
+    strip.paste(coil, (0, 16))
+    save("block/rope_winch/winch_coil_scroll", strip)
+
+    ribbon = Image.new("RGBA", (16, 16))
+    draw_rope = ImageDraw.Draw(ribbon)
+    draw_rope.rectangle((5, 0, 10, 15), fill="#83603f")
+    for y in (1, 5, 9, 13):
+        draw_rope.line((5, y, 10, y + 2), fill="#c5a276", width=2)
+    save("block/rope_particle", ribbon)
+
+    for name, size, dark, light in (
+        ("small_spring", 16, "#51464b", "#d5a78a"),
+        ("spring", 16, "#44474c", "#c3cbd1"),
+        ("large_spring", 32, "#4d605f", "#b2ccc1"),
+    ):
+        wire = Image.new("RGB", (size, size), dark)
+        paint = ImageDraw.Draw(wire)
+        paint.rectangle((0, size // 4, size - 1, size // 2), fill=light)
+        paint.line((0, size // 2 - 2, size - 1, size // 2 - 2), fill="#dedacd")
+        save(f"block/spring/{name}", wire)
+
+
+def merging_glue():
+    sheet = Image.new("RGBA", (16, 16))
+    paint = ImageDraw.Draw(sheet)
+    for x, y, radius in ((3, 4, 3), (10, 5, 4), (8, 11, 4), (13, 13, 2)):
+        paint.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(195, 142, 61, 170))
+        paint.point((x - 1, y - 1), fill=(251, 223, 135, 235))
+    save("block/merging_glue/merging_glue", sheet)
+    strand = Image.new("RGBA", (16, 16))
+    paint = ImageDraw.Draw(strand)
+    paint.line((2, 15, 13, 0), fill=(172, 119, 40, 238), width=3)
+    paint.line((2, 15, 13, 0), fill=(247, 195, 85, 242))
+    save("block/merging_glue/strand", strand)
+
+
 if __name__ == "__main__":
     portable_engine()
+    fittings()
+    tethers_and_springs()
+    merging_glue()
