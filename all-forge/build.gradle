@@ -1,0 +1,46 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+apply from: rootProject.file('gradle/forge-runtime.gradle')
+
+def modules = ['simulated', 'aeronautics', 'offroad']
+
+modules.each { evaluationDependsOn(":${it}:forge") }
+
+legacyForge {
+    modules.each { id ->
+        def module = project(":${id}:forge")
+        accessTransformers.from(module.parent.file('common/src/main/resources/META-INF/accesstransformer.cfg'))
+        mods.create(id) {
+            sourceSet module.sourceSets.main
+        }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = project.file('runs/server')
+            programArgument 'nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = project.file('runs/gametest')
+            systemProperty 'forge.enabledGameTestNamespaces', 'simulated'
+        }
+    }
+}
+
+dependencies {
+    modules.each { implementation project(":${it}:forge").sourceSets.main.output }
+}
+
+tasks.register('runDataAll') {
+    group = 'mod development'
+    dependsOn modules.collect { ":${it}:forge:runData" }
+}

@@ -1,0 +1,87 @@
+apply from: rootProject.file('gradle/forge-runtime.gradle')
+
+def moduleProperties = new Properties()
+parent.file('gradle.properties').withInputStream { moduleProperties.load(it) }
+def modId = moduleProperties.mod_id
+group = moduleProperties.group
+description = moduleProperties.description
+
+def common = parent.file('common')
+def commonResources = new File(common, 'src/main/resources')
+def generatedResources = new File(common, 'src/generated/resources')
+def mixinConfigs = [
+    "${modId}.mixins.json",
+    "${modId}-forge.mixins.json"
+]
+
+base {
+    archivesName = "${modId}-forge-${minecraft_version}"
+}
+
+sourceSets.main {
+    java.srcDir new File(common, 'src/main/java')
+    resources.srcDirs commonResources, generatedResources
+}
+
+legacyForge {
+    accessTransformers.from(new File(commonResources, 'META-INF/accesstransformer.cfg'))
+
+    mods {
+        "${modId}" {
+            sourceSet sourceSets.main
+        }
+    }
+
+    runs {
+        data {
+            data()
+            gameDirectory = project.file('runs/data')
+            programArguments.addAll '--all', '--mod', modId,
+                    '--output', generatedResources.absolutePath,
+                    '--existing', commonResources.absolutePath,
+                    '--existing-mod', 'create'
+        }
+    }
+}
+
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, "${modId}.refmap.json"
+    mixinConfigs.each { config it }
+}
+
+processResources {
+    def properties = [
+        version: project.version,
+        mod_id: modId,
+        mod_name: moduleProperties.mod_name,
+        mod_author: moduleProperties.mod_author,
+        credits: moduleProperties.credits,
+        description: project.description,
+        license: rootProject.license,
+        minecraft_version_range: rootProject.minecraft_version_range,
+        forge_version: rootProject.forge_version,
+        forge_loader_version_range: rootProject.forge_loader_version_range,
+        create_mod_version: rootProject.create_mod_version,
+        flywheel_version: rootProject.flywheel_version,
+        sable_version: rootProject.sable_version,
+        jei_version: rootProject.jei_version
+    ]
+    inputs.properties(properties)
+    filesMatching(['META-INF/mods.toml', '*.mixins.json', 'pack.mcmeta']) { expand(properties) }
+    // When a generated resource doubles as a checked-in template, keep the
+    // authored version. Cross-module resources stay in separate Forge packs.
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+jar {
+    from(rootProject.file('LICENSE.md'))
+    manifest.attributes([
+        'Implementation-Version': project.version,
+        'Built-On-Minecraft': minecraft_version,
+        'MixinConfigs': mixinConfigs.join(',')
+    ])
+}

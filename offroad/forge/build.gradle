@@ -1,0 +1,24 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+apply from: rootProject.file('gradle/forge-module.gradle')
+
+evaluationDependsOn(':simulated:forge')
+
+def simulatedProject = project(':simulated:forge')
+
+dependencies {
+    implementation simulatedProject.sourceSets.main.output
+}
+
+legacyForge {
+    accessTransformers.from(simulatedProject.parent.file('common/src/main/resources/META-INF/accesstransformer.cfg'))
+    mods {
+        simulated {
+            sourceSet project(':simulated:forge').sourceSets.main
+        }
+    }
+    runs.data.programArguments.addAll '--existing-mod', 'simulated'
+}

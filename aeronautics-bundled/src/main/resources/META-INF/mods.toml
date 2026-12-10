@@ -1,0 +1,26 @@
+modLoader = "lowcodefml"
+loaderVersion = "${forge_loader_version_range}"
+license = "${license}"
+
+[[mods]]
+modId = "aeronautics_bundled"
+version = "${version}"
+displayName = "Create Aeronautics for Auram"
+logoFile = "aeronautics_bundled.png"
+credits = ""
+authors = "Simulated Team, AuramMods"
+description = '''Auram build of Simulated, Aeronautics, and Offroad.'''
+
+[[dependencies."aeronautics_bundled"]]
+modId = "forge"
+mandatory = true
+versionRange = "[${forge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."aeronautics_bundled"]]
+modId = "minecraft"
+mandatory = true
+versionRange = "${minecraft_version_range}"
+ordering = "NONE"
+side = "BOTH"
