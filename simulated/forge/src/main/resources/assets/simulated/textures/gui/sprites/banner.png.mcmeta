@@ -1,6 +1,7 @@
 {
   "animation": {
-    "frametime": 3,
+    "frametime": 5,
+    "width": 162,
     "height": 18
   }
 }
