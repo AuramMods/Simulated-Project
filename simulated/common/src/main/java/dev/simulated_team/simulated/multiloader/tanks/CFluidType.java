@@ -1,66 +1,56 @@
 package dev.simulated_team.simulated.multiloader.tanks;
 
-import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.DataResult;
-import dev.simulated_team.simulated.Simulated;
-import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
+import org.jetbrains.annotations.Nullable;
 
-/**
- * A loader-independent representation of a fluid
- */
-public record CFluidType(Fluid fluid, DataComponentPatch data) {
+/** The fluid and NBT in a tank, independent of its volume. */
+public record CFluidType(Fluid fluid, @Nullable CompoundTag data) {
+    public static final CFluidType BLANK = new CFluidType(Fluids.EMPTY, null);
+
+    public CFluidType {
+        data = data == null || data.isEmpty() ? null : data.copy();
+    }
+
+    @Override
+    public @Nullable CompoundTag data() {
+        return data == null ? null : data.copy();
+    }
+
     public boolean isBlank() {
         return this.equals(BLANK);
     }
 
-    public static final CFluidType BLANK = new CFluidType(Fluids.EMPTY, DataComponentPatch.EMPTY);
-
     public CompoundTag write() {
-        final CompoundTag tag = new CompoundTag();
+        CompoundTag tag = new CompoundTag();
         tag.putString("Fluid", BuiltInRegistries.FLUID.getKey(this.fluid).toString());
-
-        final DataResult<Tag> result = DataComponentPatch.CODEC.encodeStart(NbtOps.INSTANCE, this.data);
-        if (result.isError()) {
-            Simulated.LOGGER.warn(result.error().get().message());
-        } else {
-            tag.put("data", result.result().get());
+        if (this.data != null) {
+            tag.put("data", this.data.copy());
         }
-
         return tag;
     }
 
-    public static CFluidType read(final CompoundTag tag) {
-        final Fluid fluid = BuiltInRegistries.FLUID.get(ResourceLocation.parse(tag.getString("Fluid")));
-        DataComponentPatch data = DataComponentPatch.EMPTY;
-        if (tag.contains("data")) {
-            final DataResult<Pair<DataComponentPatch, Tag>> result = DataComponentPatch.CODEC.decode(NbtOps.INSTANCE, tag.getCompound("data"));
-            if (result.isError()) {
-                Simulated.LOGGER.warn(result.error().get().message());
-            } else {
-                data = result.result().get().getFirst();
-            }
-        }
-
+    public static CFluidType read(CompoundTag tag) {
+        ResourceLocation id = ResourceLocation.tryParse(tag.getString("Fluid"));
+        Fluid fluid = id == null ? Fluids.EMPTY : BuiltInRegistries.FLUID.get(id);
+        CompoundTag data = tag.contains("data", Tag.TAG_COMPOUND) ? tag.getCompound("data") : null;
         return new CFluidType(fluid, data);
     }
 
     @Override
-    public boolean equals(final Object obj) {
-        if (this == obj) {
-            return true;
-        }
+    public boolean equals(Object obj) {
+        return obj instanceof CFluidType other
+                && this.fluid.isSame(other.fluid)
+                && java.util.Objects.equals(this.data, other.data);
+    }
 
-        if (obj instanceof CFluidType(Fluid fluid1, DataComponentPatch data1)) {
-            // both haves tag, or both no haves tag
-            return this.fluid.isSame(fluid1) && this.data.equals(data1);
-        }
-        return false;
+    @Override
+    public int hashCode() {
+        // A source fluid and its flowing form can compare equal.
+        return java.util.Objects.hashCode(this.data);
     }
 }
