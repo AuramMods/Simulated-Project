@@ -137,12 +137,91 @@ def borehead_efficiency():
     return scene
 
 
+def pressure_demo(kind):
+    scene = Structure((10, 8, 10))
+    scene.fill((2, 0, 2), (6, 0, 6), "minecraft:grass_block")
+    scene.fill((3, 0, 3), (5, 0, 5), "create:brass_casing")
+    for start, end in (((1, 1, 8), (5, 1, 8)), ((4, 0, 7), (6, 0, 9)),
+                       ((7, 1, 1), (9, 1, 4)), ((8, 2, 2), (8, 2, 5))):
+        scene.fill(start, end, "minecraft:white_wool")
+    if kind in ("burner", "vent"):
+        scene.place((4, 1, 3), "simulated:altitude_sensor", face="floor", facing="south")
+        scene.place((4, 1, 4), f"aeronautics:{'steam_vent' if kind == 'vent' else 'adjustable_burner'}")
+        scene.place((3, 1, 4), "minecraft:lever", face="floor", facing="west")
+        for x in (3, 5):
+            for z in (3, 5):
+                scene.fill((x, 2, z), (x, 3, z), "minecraft:oak_fence")
+        for x in range(2, 7):
+            for y in range(4, 8):
+                for z in range(2, 7):
+                    if x in (2, 6) or y in (4, 7) or z in (2, 6):
+                        if (x, y, z) != (4, 4, 4):
+                            scene.place((x, y, z), "aeronautics:white_envelope" if y in (4, 7) else "aeronautics:cyan_envelope")
+    else:
+        scene.place((3, 1, 3), "simulated:altitude_sensor", face="floor", facing="south")
+        scene.place((4, 1, 4), "create:creative_motor", facing="up")
+        if kind == "miniprop":
+            scene.place((3, 1, 5), "create:creative_motor", facing="up")
+            scene.place((5, 1, 3), "create:creative_motor", facing="up")
+            scene.place((3, 2, 5), "aeronautics:wooden_propeller", facing="up")
+            scene.place((5, 2, 3), "aeronautics:andesite_propeller", facing="up")
+        else:
+            bearing = "gyroscopic_propeller_bearing" if kind == "gyro" else "propeller_bearing"
+            scene.place((4, 2, 4), f"aeronautics:{bearing}", facing="up")
+            scene.place((4, 3, 4), "create:andesite_casing")
+            for x, z in ((2, 4), (3, 4), (5, 4), (6, 4), (4, 2), (4, 3), (4, 5), (4, 6)):
+                scene.place((x, 3, z), "create:white_sail", facing="up")
+            for x in (3, 5):
+                scene.place((x, 1, 4), "create:shaft", axis="x")
+                scene.place((x, 2, 4), "minecraft:oak_fence")
+            scene.place((5, 1, 5), "create:gearbox", axis="y")
+    return scene
+
+
+def hot_air_demo(kind):
+    scene = Structure((9, 9, 9))
+    scene.floor(9, 9)
+    deck_y = 1 if kind == "envelope" else 2
+    machine_y = deck_y + 1
+    scene.fill((1, deck_y, 3), (7, deck_y, 6), "minecraft:dark_oak_planks")
+    scene.fill((2, deck_y, 2), (6, deck_y, 2), "minecraft:cut_copper")
+    for x in (1, 7):
+        for z in (2, 6):
+            scene.fill((x, machine_y + 1, z), (x, 5, z), "minecraft:spruce_fence")
+    for x in range(1, 8):
+        for y in range(5 if kind == "envelope" else 6, 9):
+            for z in range(2, 7):
+                if (x in (1, 7) or y in (5, 8) or z in (2, 6)) and (x, y, z) != (4, 5, 4):
+                    skin = "cyan" if y % 2 else "white"
+                    scene.place((x, y, z), f"aeronautics:{skin}_envelope")
+    burner = "steam_vent" if kind == "steam_vent" else "adjustable_burner"
+    scene.place((4, machine_y, 4), f"aeronautics:{burner}")
+    if kind != "envelope":
+        scene.place((5, machine_y, 4), f"aeronautics:{burner}")
+    scene.place((6, machine_y, 4), "simulated:physics_assembler", face="floor", facing="south")
+    scene.place((3, machine_y, 4), "minecraft:lever", face="floor", facing="west")
+    scene.place((2, machine_y, 4), "minecraft:barrel", facing="south")
+    if kind == "steam_vent":
+        scene.fill((3, 1, 3), (5, 1, 3), "create:blaze_burner", blaze="smouldering")
+        scene.place((7, 3, 5), "create:creative_motor", facing="west")
+    if kind == "envelope":
+        scene.place((0, 7, 4), "create:shaft", axis="x")
+        scene.place((1, 7, 0), "aeronautics:white_envelope_encased_shaft", axis="x")
+    return scene
+
+
 def main():
-    destination = ROOT / "offroad/forge/src/main/resources/assets/offroad/ponder/borehead_bearing"
+    forge = ROOT / "offroad/forge/src/main/resources/assets/offroad/ponder/borehead_bearing"
     for name, build in (
         ("intro", borehead_intro), ("excavating", borehead_excavating), ("efficiency", borehead_efficiency),
     ):
-        build().write(destination / f"{name}.nbt")
+        build().write(forge / f"{name}.nbt")
+
+    forge = ROOT / "aeronautics/forge/src/main/resources/assets/aeronautics/ponder"
+    for name in ("burner", "vent", "propeller", "gyro", "miniprop"):
+        pressure_demo(name).write(forge / f"airpressure/{name}.nbt")
+    for name in ("adjustable_burner", "steam_vent", "envelope"):
+        hot_air_demo(name).write(forge / f"hot_air/{name}.nbt")
 
 
 if __name__ == "__main__":
