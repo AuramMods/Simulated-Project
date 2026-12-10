@@ -73,7 +73,7 @@ public class MountedPotatoCannonScenes {
 		scene.idle(70);
 		world.showSection(itemInput, Direction.DOWN);
 		world.setKineticSpeed(select.position(2, 0, 5), 32);
-		world.setKineticSpeed(select.fromTo(1, 1, 5, 0, 1, 2), -32);
+		world.setKineticSpeed(select.fromTo(1, 1, 3, 0, 1, 3), 32);
 		scene.idle(20);
 		overlay.showText(80)
 				.text("...and can be loaded by automated means")
@@ -85,7 +85,7 @@ public class MountedPotatoCannonScenes {
 			world.createItemOnBelt(beltInput, Direction.WEST, potato);
 			scene.idle(20);
 			world.removeItemsFromBelt(grid.at(1, 1, 3));
-			world.flapFunnel(grid.at(1, 2, 3), false);
+			world.flapFunnel(grid.at(1, 2, 2), false);
 		}
 		scene.idle(20);
 		world.hideSection(itemInput, Direction.UP);

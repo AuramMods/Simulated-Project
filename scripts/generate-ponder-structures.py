@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_VERSION = 3465
-INT, STRING, LIST, COMPOUND = 3, 8, 9, 10
+BYTE, INT, STRING, LIST, COMPOUND, INT_ARRAY = 1, 3, 8, 9, 10, 11
 
 
 def integer(value):
@@ -37,6 +37,7 @@ class Structure:
     def __init__(self, size):
         self.size = size
         self.blocks = {}
+        self.block_entities = {}
 
     def place(self, position, name, **properties):
         if any(not 0 <= coordinate < limit for coordinate, limit in zip(position, self.size)):
@@ -56,7 +57,10 @@ class Structure:
         block_tags = []
         for position, state in sorted(self.blocks.items(), key=lambda entry: entry[0][1]):
             index = palette.setdefault(state, len(palette))
-            block_tags.append(compound([("pos", LIST, int_list(position)), ("state", INT, integer(index))]))
+            fields = [("pos", LIST, int_list(position)), ("state", INT, integer(index))]
+            if position in self.block_entities:
+                fields.append(("nbt", COMPOUND, compound(self.block_entities[position])))
+            block_tags.append(compound(fields))
 
         palette_tags = []
         for name, properties in palette:
@@ -210,6 +214,199 @@ def hot_air_demo(kind):
     return scene
 
 
+def rotor(scene, center, radius, axis="y"):
+    x, y, z = center
+    for offset in range(-radius, radius + 1):
+        scene.place((x, y, z + offset), "simulated:white_symmetric_sail", axis=axis)
+        cross = (x + offset, y, z) if axis == "y" else (x, y + offset, z)
+        scene.place(cross, "simulated:white_symmetric_sail", axis=axis)
+    scene.place(center, "create:andesite_casing")
+
+
+def propeller_size():
+    scene = Structure((7, 7, 7))
+    scene.floor(7, 7)
+    scene.fill((3, 1, 3), (5, 1, 3), "create:shaft", axis="x")
+    scene.place((6, 1, 3), "create:hand_crank", facing="east")
+    scene.place((3, 2, 3), "aeronautics:propeller_bearing", facing="up")
+    scene.place((3, 3, 3), "create:andesite_casing")
+    for dx, dz in ((1, 0), (0, 1), (-1, 0), (0, -1)):
+        for distance in (1, 2):
+            scene.place((3 + distance * dx, 3, 3 + distance * dz), "minecraft:birch_fence")
+        scene.place((3 + dx, 4, 3 + dz), "create:white_sail", facing="up")
+        for distance in (1, 2, 3):
+            x, z = 3 + distance * dx + dz, 3 + distance * dz - dx
+            scene.place((x, 3, z), "create:white_sail", facing="up")
+            scene.place((x, 4, z), "simulated:orange_symmetric_sail", axis="y")
+    return scene
+
+
+def propeller_thrust():
+    scene = Structure((56, 12, 12))
+    scene.floor(12, 12)
+    scene.fill((12, 0, 2), (55, 0, 9), "minecraft:grass_block")
+    for x in range(14, 56, 6):
+        scene.fill((x, 0, 5), (x + 2, 0, 6), "minecraft:coarse_dirt")
+        scene.place((x, 1, 8), "minecraft:cornflower")
+
+    scene.fill((3, 3, 7), (10, 3, 11), "minecraft:spruce_planks")
+    scene.fill((4, 4, 7), (9, 4, 7), "minecraft:stripped_spruce_log", axis="x")
+    scene.fill((4, 4, 11), (9, 4, 11), "minecraft:stripped_spruce_log", axis="x")
+    for x in (4, 8):
+        for z in (7, 11):
+            scene.fill((x, 5, z), (x, 7, z), "minecraft:spruce_fence")
+    for y in range(8, 12):
+        for x in range(3, 10):
+            for z in range(7, 12):
+                sides = y in (9, 10) and (x in (3, 9) or z in (7, 11))
+                caps = y in (8, 11) and 4 <= x <= 8 and 8 <= z <= 10
+                if sides or caps:
+                    color = "cyan" if x in (5, 7) else "light_gray"
+                    scene.place((x, y, z), f"aeronautics:{color}_envelope")
+    scene.place((3, 4, 9), "aeronautics:propeller_bearing", facing="west")
+    scene.place((4, 4, 9), "simulated:red_portable_engine", facing="west", lit="true")
+    scene.place((5, 4, 9), "minecraft:redstone_wire")
+    scene.place((6, 4, 9), "aeronautics:adjustable_burner")
+    scene.place((8, 4, 9), "simulated:physics_assembler", face="floor", facing="east")
+    rotor(scene, (2, 4, 9), 2, axis="x")
+
+    scene.fill((3, 3, 1), (7, 3, 3), "minecraft:dark_oak_planks")
+    scene.fill((4, 4, 2), (6, 4, 2), "aeronautics:levitite")
+    for z, propeller in ((0, "wooden_propeller"), (4, "andesite_propeller")):
+        scene.fill((3, 4, z), (7, 4, z), "minecraft:cut_copper")
+        scene.place((2, 4, z), f"aeronautics:{propeller}", facing="west")
+    scene.place((8, 4, 2), "simulated:red_portable_engine", facing="west", lit="true")
+    scene.place((5, 5, 2), "minecraft:barrel", facing="up")
+    return scene
+
+
+def gyro_helicopter():
+    scene = Structure((9, 6, 9))
+    scene.floor(9, 9)
+    scene.fill((2, 1, 2), (6, 1, 6), "minecraft:smooth_stone")
+    scene.fill((3, 2, 3), (5, 2, 5), "minecraft:spruce_planks")
+    scene.place((3, 3, 3), "minecraft:redstone_lamp")
+    scene.place((4, 3, 3), "simulated:physics_assembler", face="floor", facing="east")
+    scene.place((3, 3, 4), "simulated:red_portable_engine", facing="south", lit="true")
+    scene.place((4, 3, 4), "create:gearbox", axis="y")
+    for x in (3, 4):
+        scene.place((x, 3, 5), "create:encased_chain_drive", axis="x")
+    scene.place((4, 4, 4), "aeronautics:propeller_bearing", facing="up")
+    scene.place((5, 4, 4), "aeronautics:gyroscopic_propeller_bearing", facing="up")
+    rotor(scene, (4, 5, 4), 3)
+    return scene
+
+
+def gyro_island():
+    scene = Structure((9, 11, 9))
+    scene.floor(9, 9)
+    rotor(scene, (4, 3, 4), 4)
+    scene.place((4, 4, 4), "aeronautics:gyroscopic_propeller_bearing", facing="down")
+    scene.fill((3, 5, 3), (5, 5, 5), "minecraft:granite")
+    scene.fill((1, 6, 1), (7, 7, 7), "minecraft:dirt")
+    scene.fill((1, 8, 1), (7, 8, 7), "minecraft:grass_block")
+    scene.place((3, 5, 5), "create:gearbox", axis="y")
+    scene.place((3, 6, 5), "simulated:red_portable_engine", facing="east", lit="true")
+    scene.fill((4, 6, 5), (6, 6, 5), "create:shaft", axis="x")
+    scene.fill((1, 6, 2), (2, 6, 4), "minecraft:green_wool")
+    scene.fill((4, 9, 2), (6, 9, 6), "minecraft:mangrove_planks")
+    scene.fill((4, 10, 2), (6, 10, 6), "minecraft:deepslate_tiles")
+    scene.place((5, 9, 2), "minecraft:glass")
+    scene.place((2, 8, 3), "simulated:physics_assembler", face="floor", facing="south")
+    scene.place((2, 9, 2), "minecraft:azure_bluet")
+    return scene
+
+
+def gyro_redstone():
+    scene = Structure((9, 5, 9))
+    scene.floor(9, 9)
+    scene.fill((2, 1, 1), (7, 1, 7), "minecraft:dark_oak_planks")
+    for z in (1, 7):
+        scene.fill((2, 2, z), (6, 2, z), "aeronautics:levitite")
+    scene.place((7, 2, 4), "minecraft:barrel")
+    scene.place((6, 2, 4), "simulated:red_portable_engine", facing="east", lit="true")
+    scene.place((5, 2, 4), "create:gearbox", axis="x")
+    scene.place((4, 2, 5), "simulated:physics_assembler", face="floor", facing="west")
+    scene.place((4, 2, 3), "create:copper_valve_handle", facing="up")
+    scene.fill((4, 1, 3), (4, 1, 5), "create:shaft", axis="z")
+    scene.place((3, 1, 5), "simulated:swivel_bearing", facing="north", powered="true")
+    scene.fill((3, 1, 4), (3, 3, 4), "create:shaft", axis="y")
+    scene.place((4, 2, 4), "create:gearbox", axis="y")
+    scene.place((4, 3, 4), "aeronautics:gyroscopic_propeller_bearing", facing="up")
+    scene.fill((1, 1, 2), (1, 1, 3), "minecraft:cut_copper")
+    scene.place((1, 2, 2), "minecraft:lever", face="floor", facing="east")
+    scene.place((1, 2, 3), "minecraft:redstone_wire")
+    rotor(scene, (4, 4, 4), 2)
+    return scene
+
+
+def levitite_blend():
+    scene = Structure((7, 6, 7))
+    scene.fill((1, 0, 1), (5, 0, 5), "minecraft:smooth_basalt")
+    scene.fill((1, 1, 1), (5, 1, 5), "aeronautics:levitite_blend", level="0")
+    for x in (1, 3, 5):
+        scene.place((x, 2, 3), "aeronautics:levitite_blend", level="0")
+    scene.place((3, 3, 3), "aeronautics:levitite_blend", level="0")
+    scene.place((1, 3, 4), "minecraft:campfire", lit="true", facing="north")
+    scene.place((4, 3, 4), "minecraft:lava", level="0")
+    scene.place((5, 3, 4), "create:blaze_burner", blaze="kindled")
+    scene.fill((2, 2, 6), (2, 5, 6), "minecraft:stripped_dark_oak_log", axis="y")
+    scene.place((3, 5, 6), "create:shaft", axis="z")
+    scene.place((3, 5, 5), "create:hose_pulley", facing="south")
+    return scene
+
+
+def levitite_flight():
+    scene = Structure((40, 6, 9))
+    scene.floor(9, 9)
+    scene.fill((9, 0, 2), (39, 0, 6), "minecraft:grass_block")
+    for x in range(10, 40, 4):
+        scene.place((x, 1, 3), "minecraft:allium")
+        scene.place((x + 1, 1, 5), "minecraft:blue_orchid")
+    scene.fill((2, 2, 2), (7, 2, 6), "minecraft:birch_planks")
+    scene.place((2, 3, 4), "aeronautics:propeller_bearing", facing="west")
+    scene.place((3, 3, 4), "create:gearshift", axis="x")
+    scene.place((3, 4, 4), "minecraft:lever", face="floor", facing="north")
+    scene.place((4, 3, 4), "simulated:red_portable_engine", facing="west", lit="true")
+    scene.place((5, 3, 4), "create:shaft", axis="x")
+    scene.place((7, 3, 4), "simulated:physics_assembler", face="floor", facing="east")
+    scene.place((4, 4, 4), "create:gearbox", axis="y")
+    scene.place((4, 5, 4), "aeronautics:andesite_propeller", facing="up")
+    for z in (2, 6):
+        scene.fill((3, 3, z), (5, 3, z), "aeronautics:levitite_blend", level="0")
+        for x in (2, 6):
+            scene.place((x, 3, z), "aeronautics:levitite")
+            scene.place((x, 4, z), "minecraft:birch_stairs", facing="east")
+    rotor(scene, (1, 3, 4), 1, axis="x")
+    return scene
+
+
+def mounted_potato_cannon():
+    scene = Structure((6, 3, 6))
+    scene.floor(5, 5)
+    scene.fill((2, 1, 2), (2, 1, 3), "minecraft:cut_copper")
+    scene.place((2, 2, 3), "minecraft:cut_copper")
+    scene.place((2, 2, 2), "aeronautics:mounted_potato_cannon", facing="north", axis_along_first="true")
+    scene.place((1, 2, 3), "minecraft:lever", face="wall", facing="west")
+    for index, part in enumerate(("start", "end")):
+        position = (index, 1, 3)
+        scene.place(position, "create:belt", facing="east", slope="horizontal", part=part)
+        scene.block_entities[position] = [
+            ("id", STRING, string("create:belt")),
+            ("IsController", BYTE, bytes([index == 0])),
+            ("Controller", INT_ARRAY, integer(3) + integer(0) + integer(1) + integer(3)),
+            ("Length", INT, integer(2)),
+            ("Index", INT, integer(index)),
+        ]
+    scene.place((1, 2, 2), "create:andesite_funnel", facing="south")
+    scene.place((2, 0, 5), "create:creative_motor", facing="west")
+    scene.fill((3, 2, 2), (4, 2, 2), "create:shaft", axis="x")
+    scene.place((5, 2, 2), "create:gearbox", axis="y")
+    scene.place((5, 1, 2), "create:shaft", axis="y")
+    scene.place((5, 0, 2), "create:creative_motor", facing="up")
+    return scene
+
+
 def main():
     forge = ROOT / "offroad/forge/src/main/resources/assets/offroad/ponder/borehead_bearing"
     for name, build in (
@@ -222,6 +419,17 @@ def main():
         pressure_demo(name).write(forge / f"airpressure/{name}.nbt")
     for name in ("adjustable_burner", "steam_vent", "envelope"):
         hot_air_demo(name).write(forge / f"hot_air/{name}.nbt")
+    for name, build in (
+        ("propeller_bearing/size", propeller_size),
+        ("propeller_bearing/thrust", propeller_thrust),
+        ("gyroscopic_propeller_bearing/helicopter", gyro_helicopter),
+        ("gyroscopic_propeller_bearing/island", gyro_island),
+        ("gyroscopic_propeller_bearing/redstone", gyro_redstone),
+        ("levitite/blend", levitite_blend),
+        ("levitite/levitite", levitite_flight),
+        ("mounted_potato_cannon/intro", mounted_potato_cannon),
+    ):
+        build().write(forge / f"{name}.nbt")
 
 
 if __name__ == "__main__":

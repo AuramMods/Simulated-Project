@@ -953,6 +953,8 @@ public class PropellerScenes {
                 new Vec3(1.25, 4.5, 4.5),
                 60);
 
+        scene.idle(60);
+        scene.addInstruction(new ChangePropellerRotateInstruction.StopRotation(propellerRotate, 30));
         scene.idle(30);
     }
 }
