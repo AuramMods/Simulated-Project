@@ -11,6 +11,7 @@ import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ClientBalloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.framebuffer.AdvancedFbo;
+import foundry.veil.api.client.render.framebuffer.FramebufferAttachmentDefinition;
 import foundry.veil.api.client.render.post.PostPipeline;
 import foundry.veil.api.client.render.post.PostProcessingManager;
 import foundry.veil.api.client.render.shader.program.ShaderProgram;
@@ -70,7 +71,8 @@ public class ClientBalloonEffectRenderer {
             freeFbo();
             overlayFbo = AdvancedFbo.withSize(window.getWidth(), window.getHeight())
                     .addColorTextureBuffer()
-                    .setDepthTextureBuffer()
+                    .setFormat(FramebufferAttachmentDefinition.Format.DEPTH_COMPONENT24)
+                    .setDepthTextureBuffer(GL11.GL_UNSIGNED_INT)
                     .build(true);
         }
 

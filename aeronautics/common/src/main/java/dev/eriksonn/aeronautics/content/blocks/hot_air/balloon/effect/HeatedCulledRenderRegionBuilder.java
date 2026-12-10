@@ -36,60 +36,63 @@ public class HeatedCulledRenderRegionBuilder extends SimpleCulledRenderRegionBui
 
             if (this.shouldFaceRender(cube, Direction.NORTH)) {
                 final Direction dir = Direction.NORTH;
-                consumer.vertex(matrix4f, x0, y0, z0).color(this.getColor(x0, y0, z0)).uv(0, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y1, z0).color(this.getColor(x0, y1, z0)).uv(0, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y1, z0).color(this.getColor(x1, y1, z0)).uv(1, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y0, z0).color(this.getColor(x1, y0, z0)).uv(1, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
+                vertex(matrix4f, consumer, x0, y0, z0, 0, 0, dir);
+                vertex(matrix4f, consumer, x0, y1, z0, 0, 1, dir);
+                vertex(matrix4f, consumer, x1, y1, z0, 1, 1, dir);
+                vertex(matrix4f, consumer, x1, y0, z0, 1, 0, dir);
             }
 
             if (this.shouldFaceRender(cube, Direction.EAST)) {
-                final Direction dir = Direction.NORTH;
-                consumer.vertex(matrix4f, x1, y0, z0).color(this.getColor(x1, y0, z0)).uv(0, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y1, z0).color(this.getColor(x1, y1, z0)).uv(0, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y1, z1).color(this.getColor(x1, y1, z1)).uv(1, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y0, z1).color(this.getColor(x1, y0, z1)).uv(1, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
+                final Direction dir = Direction.EAST;
+                vertex(matrix4f, consumer, x1, y0, z0, 0, 0, dir);
+                vertex(matrix4f, consumer, x1, y1, z0, 0, 1, dir);
+                vertex(matrix4f, consumer, x1, y1, z1, 1, 1, dir);
+                vertex(matrix4f, consumer, x1, y0, z1, 1, 0, dir);
             }
 
             if (this.shouldFaceRender(cube, Direction.SOUTH)) {
-                final Direction dir = Direction.NORTH;
-                consumer.vertex(matrix4f, x1, y0, z1).color(this.getColor(x1, y0, z1)).uv(1, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y1, z1).color(this.getColor(x1, y1, z1)).uv(1, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y1, z1).color(this.getColor(x0, y1, z1)).uv(0, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y0, z1).color(this.getColor(x0, y0, z1)).uv(0, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
+                final Direction dir = Direction.SOUTH;
+                vertex(matrix4f, consumer, x1, y0, z1, 1, 0, dir);
+                vertex(matrix4f, consumer, x1, y1, z1, 1, 1, dir);
+                vertex(matrix4f, consumer, x0, y1, z1, 0, 1, dir);
+                vertex(matrix4f, consumer, x0, y0, z1, 0, 0, dir);
             }
 
             if (this.shouldFaceRender(cube, Direction.WEST)) {
-                final Direction dir = Direction.NORTH;
-                consumer.vertex(matrix4f, x0, y0, z1).color(this.getColor(x0, y0, z1)).uv(1, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y1, z1).color(this.getColor(x0, y1, z1)).uv(1, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y1, z0).color(this.getColor(x0, y1, z0)).uv(0, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y0, z0).color(this.getColor(x0, y0, z0)).uv(0, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
+                final Direction dir = Direction.WEST;
+                vertex(matrix4f, consumer, x0, y0, z1, 1, 0, dir);
+                vertex(matrix4f, consumer, x0, y1, z1, 1, 1, dir);
+                vertex(matrix4f, consumer, x0, y1, z0, 0, 1, dir);
+                vertex(matrix4f, consumer, x0, y0, z0, 0, 0, dir);
             }
 
             if (this.shouldFaceRender(cube, Direction.DOWN)) {
                 final Direction dir = Direction.DOWN;
                 if (this.accelerator.getBlockState(pos.set(cube.x(), cube.y() - 1, cube.z()).offset(this.worldOrigin)).is(AeroTags.BlockTags.AIRTIGHT)) {
-                    consumer.vertex(matrix4f, x0, y0, z0).color(this.getColor(x0, y0, z0)).uv(0, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                    consumer.vertex(matrix4f, x1, y0, z0).color(this.getColor(x1, y0, z0)).uv(1, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                    consumer.vertex(matrix4f, x1, y0, z1).color(this.getColor(x1, y0, z1)).uv(1, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                    consumer.vertex(matrix4f, x0, y0, z1).color(this.getColor(x0, y0, z1)).uv(0, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
+                    vertex(matrix4f, consumer, x0, y0, z0, 0, 1, dir);
+                    vertex(matrix4f, consumer, x1, y0, z0, 1, 1, dir);
+                    vertex(matrix4f, consumer, x1, y0, z1, 1, 0, dir);
+                    vertex(matrix4f, consumer, x0, y0, z1, 0, 0, dir);
                 }
             }
 
             if (this.shouldFaceRender(cube, Direction.UP)) {
                 final Direction dir = Direction.UP;
-                consumer.vertex(matrix4f, x0, y1, z1).color(this.getColor(x0, y1, z1)).uv(0, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y1, z1).color(this.getColor(x1, y1, z1)).uv(1, 1).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x1, y1, z0).color(this.getColor(x1, y1, z0)).uv(1, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
-                consumer.vertex(matrix4f, x0, y1, z0).color(this.getColor(x0, y1, z0)).uv(0, 0).normal(dir.getStepX(), dir.getStepY(), dir.getStepZ()).endVertex();
+                vertex(matrix4f, consumer, x0, y1, z1, 0, 1, dir);
+                vertex(matrix4f, consumer, x1, y1, z1, 1, 1, dir);
+                vertex(matrix4f, consumer, x1, y1, z0, 1, 0, dir);
+                vertex(matrix4f, consumer, x0, y1, z0, 0, 0, dir);
             }
         }
     }
 
-    private int getColor(final int x, final int y, final int z) {
-//        if (y == 0) {
-//            return 0x77ffffff;
-//        }
-        return 0xffffffff;
+    private static void vertex(final Matrix4f matrix, final VertexConsumer consumer,
+                               final int x, final int y, final int z, final float u, final float v,
+                               final Direction normal) {
+        consumer.vertex(matrix, x, y, z)
+                .uv(u, v)
+                .color(255, 255, 255, 255)
+                .normal(normal.getStepX(), normal.getStepY(), normal.getStepZ())
+                .endVertex();
     }
 }
