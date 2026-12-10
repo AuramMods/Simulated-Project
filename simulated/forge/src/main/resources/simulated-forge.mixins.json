@@ -11,6 +11,7 @@
   "mixins": [
     "compatibility.AuramAdaptRayTraceMixin",
     "compatibility.LeavesBeGonePlotMixin",
+    "compatibility.SableDatapackSyncMixin",
     "harvesters.BlockBreakingTileEntityMixin",
     "harvesters.SableHarvesterMixin",
     "harvesters.SableHarvesterTickerMixin",
