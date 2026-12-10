@@ -1,5 +1,7 @@
 ![banner](./images/banner.png)
 
+AuramMods develops the Minecraft 1.20.1 Forge port on `main`. The [Auram port campaign](docs/AURAM_PORT_PLAN.md) lists the pack versions, implementation milestones, and flight tests. The [1.21 branch](https://github.com/AuramMods/Simulated-Project/tree/1.21) preserves the NeoForge 1.21.1 source for reference.
+
 <div>
     <h1 align="center" style="display: block; margin-bottom: 10px;">The Simulated Project
         <div>
