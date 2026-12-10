@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.resources.ResourceLocation;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 public final class SimRenderTypes extends RenderType {
@@ -102,6 +103,16 @@ public final class SimRenderTypes extends RenderType {
         return create("spring", SPRING_FORMAT, VertexFormat.Mode.QUADS, TRANSIENT_BUFFER_SIZE, true, false, state);
     });
 
+    private static final BiFunction<ResourceLocation, Boolean, RenderType> GLUE_OUTLINE = Util.memoize((texture, cull) -> create(
+            Simulated.MOD_ID + ":glue_outline", DefaultVertexFormat.POSITION_COLOR_TEX, VertexFormat.Mode.QUADS,
+            TRANSIENT_BUFFER_SIZE, false, true, CompositeState.builder()
+                    .setShaderState(POSITION_COLOR_TEX_SHADER)
+                    .setTextureState(new TextureStateShard(texture, false, false))
+                    .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(cull ? CULL : NO_CULL)
+                    .setWriteMaskState(COLOR_WRITE)
+                    .createCompositeState(false)));
+
     private SimRenderTypes(final String name, final VertexFormat format, final VertexFormat.Mode mode, final int bufferSize, final boolean affectsCrumbling, final boolean sortOnUpload,
                            final Runnable setupState, final Runnable clearState) {
         super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setupState, clearState);
@@ -137,5 +148,9 @@ public final class SimRenderTypes extends RenderType {
 
     public static RenderType spring(final ResourceLocation texture) {
         return SPRING.apply(texture);
+    }
+
+    public static RenderType glueOutline(final ResourceLocation texture, final boolean cull) {
+        return GLUE_OUTLINE.apply(texture, cull);
     }
 }
