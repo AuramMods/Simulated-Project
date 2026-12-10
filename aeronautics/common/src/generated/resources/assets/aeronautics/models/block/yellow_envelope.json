@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "aeronautics:block/envelope_block/envelope_yellow"
+    "all": "minecraft:block/yellow_wool"
   }
 }

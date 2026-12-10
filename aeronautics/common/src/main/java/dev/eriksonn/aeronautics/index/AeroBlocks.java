@@ -88,7 +88,7 @@ public class AeroBlocks {
                     () -> SoundEvents.WOOL_FALL)))
             .properties(p -> p.mapColor(DyeColor.WHITE))
             .blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-                    .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + DyeColor.WHITE.getName()))))
+                    .cubeAll(c.getName(), p.mcLoc("block/white_wool"))))
             .recipe((c, p) -> {
                 ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 4)
                         .pattern("WS")
@@ -132,7 +132,7 @@ public class AeroBlocks {
                                     () -> SoundEvents.WOOL_FALL)))
                     .properties(p -> p.mapColor(color))
                     .blockstate((c, p) -> p.simpleBlock(c.get(), p.models()
-                            .cubeAll(c.getName(), p.modLoc("block/envelope_block/envelope_" + colorName))))
+                            .cubeAll(c.getName(), p.mcLoc("block/" + colorName + "_wool"))))
                     .recipe((c, p) ->{
                     ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get(), 4)
                             .pattern("WS")
@@ -180,7 +180,7 @@ public class AeroBlocks {
                 .blockstate((c, p) -> BlockStateGen.axisBlock(c, p, blockState -> p.models()
                         .withExistingParent(colorName + "_envelope_encased_shaft",
                                 p.modLoc("block/envelope_encased_shaft/block"))
-                        .texture("0", p.modLoc("block/envelope_block/envelope_" + colorName))))
+                        .texture("0", p.mcLoc("block/" + colorName + "_wool"))))
                 .loot((p, b) -> p.add(b, p.createSingleItemTable(DYED_ENVELOPE_BLOCKS.get(color))
                         .withPool(p.applyExplosionCondition(AllBlocks.SHAFT.get(), LootPool.lootPool()
                                 .setRolls(ConstantValue.exactly(1.0F))
@@ -191,7 +191,9 @@ public class AeroBlocks {
                 .transform(CreativeTabItemTransforms.VisibilityType.INVISIBLE.applyBlock())
                 .item()
                 .tag(AeroTags.ItemTags.ENVELOPE)
-                .transform(b -> b.model(SimBlockStateGen.coloredBlockItemModel("envelope_block/envelope_" + colorName, "envelope_encased_shaft/item")).build())
+                .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/envelope_encased_shaft/item"))
+                        .texture("0", p.mcLoc("block/" + colorName + "_wool")))
+                .build()
                 .register();
     });
 
