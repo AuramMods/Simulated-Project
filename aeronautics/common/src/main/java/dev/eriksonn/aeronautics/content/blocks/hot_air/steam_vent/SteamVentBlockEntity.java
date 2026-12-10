@@ -76,6 +76,11 @@ public class SteamVentBlockEntity extends SmartBlockEntity implements BlockEntit
     }
 
     @Override
+    public BlockEntity asBlockEntity() {
+        return this;
+    }
+
+    @Override
     public void addBehaviours(final List<BlockEntityBehaviour> behaviours) {
         final AeroBlockConfigs config = AeroConfig.server().blocks;
         this.setMaxCapacity(config.steamVentMaxHotAir.get());

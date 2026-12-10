@@ -24,6 +24,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -100,7 +101,7 @@ public interface BlockEntityLiftingGasProvider {
         final BlockPos castPos = this.getCastPosition();
 
         if (castPos != null) {
-            final Balloon existingBalloon = BalloonMap.MAP.get(this.getLevel()).getBalloon(castPos);
+            final Balloon existingBalloon = BalloonMap.MAP.get(this.asBlockEntity().getLevel()).getBalloon(castPos);
 
             if (existingBalloon != null) {
                 // Yip yip!
@@ -117,7 +118,7 @@ public interface BlockEntityLiftingGasProvider {
         if (this.getBalloon() != null)
             return;
 
-        final Level level = this.getLevel();
+        final Level level = this.asBlockEntity().getLevel();
         final BlockPos castPos = this.getCastPosition();
 
         final BalloonMap balloonMap = BalloonMap.MAP.get(level);
@@ -167,7 +168,7 @@ public interface BlockEntityLiftingGasProvider {
             // it's just like the scorpion and the frog
 
             if (this.isChunkUnloaded() && balloon.getHeaters().isEmpty()) {
-                final Level level = this.getLevel();
+                final Level level = this.asBlockEntity().getLevel();
                 assert level != null;
 
                 BalloonMap.MAP.get(level).unloadBalloon(serverBalloon);
@@ -245,9 +246,7 @@ public interface BlockEntityLiftingGasProvider {
 
     double getClientPredictedVolume();
 
-    BlockPos getBlockPos();
-
-    Level getLevel();
+    BlockEntity asBlockEntity();
 
     boolean isChunkUnloaded();
 
@@ -261,7 +260,8 @@ public interface BlockEntityLiftingGasProvider {
             this.tryCreateBalloon();
 
         if (this.getBalloon() instanceof final ServerBalloon balloon && balloon.getTotalFilledVolume() > 1) {
-            AeroAdvancements.HEAD_IN_THE_CLOUDS.awardToNearby(this.getBlockPos(), this.getLevel());
+            final BlockEntity heater = this.asBlockEntity();
+            AeroAdvancements.HEAD_IN_THE_CLOUDS.awardToNearby(heater.getBlockPos(), heater.getLevel());
         }
     }
 
