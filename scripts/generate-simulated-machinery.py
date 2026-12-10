@@ -14,6 +14,10 @@ TEXTURES = {
     "iron": "minecraft:block/iron_block",
     "brass": "create:block/brass_block",
     "wood": "minecraft:block/oak_planks",
+    "copper": "minecraft:block/cut_copper",
+    "lens": "minecraft:block/cyan_stained_glass",
+    "dial": "minecraft:block/quartz_block_top",
+    "dim": "minecraft:block/brown_terracotta",
     "signal": "minecraft:block/redstone_block",
     "particle": "create:block/andesite_casing",
 }
@@ -112,9 +116,128 @@ def write_springs():
           box((5, 3, 5), (11, 6, 11), "iron"))
 
 
+def write_optics():
+    foot = box((1, 0, 2), (15, 3, 14), "case")
+    body = box((3, 3, 3), (13, 12, 13), "steel")
+    lens = box((5, 5, 1), (11, 11, 3), "lens")
+    for name, trim in (("laser_sensor", "brass"), ("optical_sensor", "iron"), ("laser_pointer", "copper")):
+        bezel = box((4, 4, 2), (12, 12, 4), trim)
+        battery = box((5, 5, 13), (11, 11, 15), "case")
+        housing = [foot, body, bezel, battery]
+        static_parts = housing if name == "laser_pointer" else [*housing, lens]
+        write(f"{name}/block", *static_parts)
+        write(f"{name}/block_powered", *static_parts, box((7, 11, 4), (9, 13, 6), "signal"))
+        write(f"{name}/item", foot, body, bezel, battery, lens)
+        if name == "laser_pointer":
+            write(f"{name}/lens_off", lens)
+            write(f"{name}/lens_on", box((5, 5, 1), (11, 11, 3), "signal"))
+    write("optical_sensor/voxel_shape", foot, body, lens)
+
+
+def write_receivers():
+    deck = box((1, 0, 1), (15, 3, 15), "case")
+    housing = box((3, 3, 4), (13, 9, 12), "steel")
+    for name, tip in (("directional_linked_receiver", "copper"), ("modulating_linked_receiver", "brass")):
+        antenna = [box((x, 8, 6), (x + 2, 14, 8), "iron") for x in (4, 10)]
+        antenna += [box((3, 13, 5), (7, 15, 9), tip), box((9, 13, 5), (13, 15, 9), tip)]
+        write(f"{name}/block", deck, housing, *antenna)
+        write(f"{name}/block_powered", deck, housing, *antenna, box((6, 4, 3), (10, 7, 4), "signal"))
+        write(f"{name}/item", deck, housing, *antenna)
+    write("modulating_linked_receiver/gold_plate", box((4, 9, 4), (12, 10, 12), "brass"))
+
+
+def write_gauges():
+    base = box((1, 0, 1), (15, 3, 15), "case")
+    case = box((3, 3, 7), (13, 12, 13), "steel")
+    face = box((2, 3, 5), (14, 14, 8), "brass")
+    radial = [face, box((4, 5, 4), (12, 12, 5), "dial")]
+    linear = [face, box((5, 4, 4), (11, 13, 5), "dial")]
+    needle = box((7.5, 7, 3), (8.5, 12, 4), "signal")
+    indicator = box((7, 3, 3), (9, 5, 4), "signal")
+    write("altitude_sensor/block", base, case)
+    write("altitude_sensor/item", base, case, *radial, needle)
+    write("altitude_sensor/radial_case", *radial)
+    write("altitude_sensor/linear_case", *linear)
+    write("altitude_sensor/radial_hand", needle)
+    write("altitude_sensor/linear_hand", box((4, 8, 3), (12, 9, 4), "signal"))
+    write("altitude_sensor/indicator", indicator)
+
+    post = box((5, 3, 5), (11, 7, 11), "iron")
+    compass = [box((4, 8, 4), (12, 9, 12), "dial"), *rim(8, 10, 5, "brass")]
+    hand = box((7, 9, 4), (9, 10, 12), "signal", ("y", 22.5))
+    gimbal = rim(7, 9, 7, "copper")
+    write("gimbal_sensor/block", base, post)
+    write("gimbal_sensor/compass", *compass)
+    write("gimbal_sensor/gimbal", *gimbal)
+    write("gimbal_sensor/needle", hand)
+    write("gimbal_sensor/redstone_indicator", indicator)
+    write("gimbal_sensor/item", base, post, *compass, *gimbal, hand)
+
+    table = box((0, 7, 0), (16, 11, 16), "wood")
+    chart = box((2, 11, 2), (14, 12, 14), "dial")
+    pointer = box((7, 12, 3), (9, 13, 12), "copper", ("y", 45))
+    write("navigation_table/block", base, post, table, chart)
+    write("navigation_table/nav_table_pointer", pointer)
+    write("navigation_table/redstone_indicator", indicator)
+    write("navigation_table/item", base, post, table, chart, pointer)
+
+    shell = [base, box((2, 3, 2), (4, 14, 13), "case"), box((12, 3, 2), (14, 14, 13), "case"),
+             box((4, 12, 4), (12, 15, 11), "steel")]
+    plumb = [box((7.5, 6, 7), (8.5, 13, 9), "iron"), box((6, 4, 6), (10, 7, 10), "brass")]
+    write("tilt_sensor/block", *shell)
+    write("tilt_sensor/block_powered_1", *shell, box((2, 7, 2), (4, 9, 3), "signal"))
+    write("tilt_sensor/block_powered_2", *shell, box((12, 7, 2), (14, 9, 3), "signal"))
+    write("tilt_sensor/pendulum", *plumb)
+    write("tilt_sensor/item", *shell, *plumb)
+
+    rotor = [box((6, 7, 6), (10, 9, 10), "steel")]
+    for angle in (0, 45):
+        rotor.extend([box((1, 7.5, 7), (15, 8.5, 9), "brass", ("y", angle)),
+                      box((7, 7.5, 1), (9, 8.5, 15), "brass", ("y", angle))])
+    horizontal = [base, box((1, 3, 4), (3, 12, 12), "steel"), box((13, 3, 4), (15, 12, 12), "steel")]
+    vertical = [base, box((4, 3, 1), (12, 12, 3), "steel"), box((4, 3, 13), (12, 12, 15), "steel")]
+    write("velocity_sensor/block_horizontal", *horizontal)
+    write("velocity_sensor/block_vertical", *vertical)
+    write("velocity_sensor/diode", indicator)
+    write("velocity_sensor/fan", *rotor)
+    write("velocity_sensor/item", *horizontal, *rotor)
+
+
+def write_redstone():
+    plinth = box((0, 0, 1), (16, 3, 15), "case")
+    rack = box((2, 3, 2), (14, 10, 14), "steel")
+    coil = rim(8, 11, 6, "copper")
+    for style, light in (("block", "dim"), ("block_powered", "signal"), ("block_discharging", "brass"),
+                         ("block_inverted", "iron"), ("block_inverted_powered", "signal")):
+        write(f"redstone_inductor/{style}", plinth, rack, *coil, box((5, 5, 0), (11, 8, 2), light))
+    write("redstone_inductor/redstone_indicator", box((7, 9, 0), (9, 11, 1), "signal"))
+    write("redstone_inductor/item", plinth, rack, *coil, box((5, 5, 0), (11, 8, 2), "dim"))
+
+    panel = box((2, 3, 2), (14, 9, 14), "steel")
+    for side in ("back", "middle"):
+        for mode, material in (("off", "dim"), ("on", "signal")):
+            write(f"redstone_accumulator/block_{side}_{mode}", plinth, panel,
+                  box((3, 8, 4), (13, 10, 12), material))
+    write("redstone_accumulator/block_front", plinth, panel, box((3, 8, 4), (13, 10, 12), "copper"))
+    write("redstone_accumulator/item", plinth, panel, box((3, 8, 4), (13, 10, 12), "copper"))
+    write("redstone_accumulator/diode", box((7, 8, 2), (9, 10, 3), "signal"))
+    for mode, material in (("off", "dim"), ("on", "signal")):
+        write(f"redstone_accumulator/torch_{mode}", box((7, 9, 7), (9, 14, 9), material))
+
+    magnet = [plinth, box((3, 3, 4), (6, 13, 12), "iron"), box((10, 3, 4), (13, 13, 12), "iron"),
+              box((6, 3, 4), (10, 7, 12), "copper")]
+    write("redstone_magnet/block", *magnet)
+    write("redstone_magnet/block_powered", *magnet, box((6, 7, 5), (10, 10, 11), "signal"))
+    write("redstone_magnet/item", *magnet)
+
+
 if __name__ == "__main__":
     write_assembler()
     write_steering_wheel()
     write_bearing()
     write_transmission()
     write_springs()
+    write_optics()
+    write_receivers()
+    write_gauges()
+    write_redstone()
