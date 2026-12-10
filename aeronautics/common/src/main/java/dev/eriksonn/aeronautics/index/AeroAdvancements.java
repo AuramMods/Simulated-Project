@@ -4,14 +4,12 @@ import dev.simulated_team.simulated.data.advancements.SimAdvancements;
 import dev.simulated_team.simulated.data.advancements.SimulatedAdvancement;
 import dev.eriksonn.aeronautics.Aeronautics;
 import dev.eriksonn.aeronautics.data.AeroAdvancementTriggers;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Items;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.function.BiConsumer;
 import java.util.function.UnaryOperator;
 
@@ -89,8 +87,8 @@ public class AeroAdvancements extends SimAdvancements {
             .special(SimulatedAdvancement.TaskType.SECRET)
             .after(UNIDENTIFIED_FLOATING_OBJECT));
 
-	public AeroAdvancements(final PackOutput output, final CompletableFuture<HolderLookup.Provider> registries) {
-		super(output, registries);
+	public AeroAdvancements(final PackOutput output) {
+		super(output);
 	}
 
 	public List<SimulatedAdvancement> getAdvancementsArray() {
