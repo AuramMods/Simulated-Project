@@ -1,0 +1,18 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "tag": "forge:plates/iron"
+    },
+    {
+      "type": "neoforge:tag",
+      "amount": 500,
+      "tag": "forge:honey"
+    }
+  ],
+  "results": [
+    {
+      "item": "simulated:honey_glue"
+    }
+  ]
+}

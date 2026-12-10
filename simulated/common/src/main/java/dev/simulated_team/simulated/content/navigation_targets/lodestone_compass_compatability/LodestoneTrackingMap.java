@@ -13,11 +13,10 @@ import dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelData;
 import dev.ryanhcode.sable.sublevel.tracking_points.SubLevelTrackingPointSavedData;
 import dev.ryanhcode.sable.sublevel.tracking_points.TrackingPoint;
 import dev.simulated_team.simulated.network.packets.lodestone_compass.UpdateClientLodestonePositionPacket;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -43,11 +42,8 @@ public class LodestoneTrackingMap extends SavedData {
 	private static final LevelAttached<LodestoneTrackingMap> LODESTONE_MAP = new LevelAttached<>(level -> {
 		if (level instanceof ServerLevel sl) {
 			return sl.getDataStorage().computeIfAbsent(
-					new Factory<>(
-							() -> new LodestoneTrackingMap(sl),
-							(tag, prov) -> LodestoneTrackingMap.load(sl, tag),
-							null
-					), FILE_ID);
+					tag -> LodestoneTrackingMap.load(sl, tag),
+					() -> new LodestoneTrackingMap(sl), FILE_ID);
 		}
 
 		return null;
@@ -86,7 +82,7 @@ public class LodestoneTrackingMap extends SavedData {
 
 	@Override
 	@NotNull
-	public CompoundTag save(final @NotNull CompoundTag compoundTag, final HolderLookup.@NotNull Provider provider) {
+	public CompoundTag save(final @NotNull CompoundTag compoundTag) {
 		final ListTag lodestoneInformationList = new ListTag();
 
 		for (final LodestoneInformation info : this.lodestoneInformationSet) {
@@ -272,7 +268,7 @@ public class LodestoneTrackingMap extends SavedData {
 	public void sendUpdateForPlayer(final UUID trackerID, final ServerPlayer sp) {
 		for (final LodestoneInformation info : this.lodestoneInformationSet) {
 			if (info.id().equals(trackerID)) {
-				VeilPacketManager.player(sp).sendPacket(new UpdateClientLodestonePositionPacket(info.id(), info.projectedPos()));
+				PacketChannel.player(sp).sendPacket(new UpdateClientLodestonePositionPacket(info.id(), info.projectedPos()));
 				break;
 			}
 		}

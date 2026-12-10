@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.data.SimLang;
 import dev.simulated_team.simulated.network.packets.name_plate.NameplateChangeNamePacket;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -89,7 +89,7 @@ public class NameplateScreen extends Screen {
    @Override
    public void render(final GuiGraphics gui, final int pMouseX, final int pMouseY, final float pPartialTick) {
       Lighting.setupForFlatItems();
-      this.renderBackground(gui, pMouseX, pMouseY, pPartialTick);
+      this.renderBackground(gui);
       gui.drawCenteredString(this.font, this.title, this.width / 2, 40, 16777215);
 
       this.renderSign(gui);
@@ -106,7 +106,7 @@ public class NameplateScreen extends Screen {
 
    @Override
    public void removed() {
-      VeilPacketManager.server().sendPacket(new NameplateChangeNamePacket(this.be.findController().getBlockPos(), this.message));
+      PacketChannel.server().sendPacket(new NameplateChangeNamePacket(this.be.findController().getBlockPos(), this.message));
    }
 
    @Override

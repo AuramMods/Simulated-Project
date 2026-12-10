@@ -8,7 +8,7 @@ import dev.simulated_team.simulated.index.SimTags;
 import dev.simulated_team.simulated.network.packets.UpdatePlayerUsingHandlePacket;
 import dev.simulated_team.simulated.util.SimDistUtil;
 import dev.simulated_team.simulated.util.hold_interaction.BlockHoldInteraction;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
@@ -42,7 +43,7 @@ public class ClientHandleHandler extends BlockHoldInteraction {
         final Vector3d projected = Sable.HELPER.projectOutOfSubLevel(player.level(), grabCenter);
 
         final Vec3 eyePosition = player.getEyePosition();
-        this.desiredRange = (float) Math.min(projected.distance(eyePosition.x, eyePosition.y, eyePosition.z), Math.min(HandleBlockEntity.MAX_HANDLE_RANGE, player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue()));
+        this.desiredRange = (float) Math.min(projected.distance(eyePosition.x, eyePosition.y, eyePosition.z), Math.min(HandleBlockEntity.MAX_HANDLE_RANGE, player.getBlockReach()));
         this.movingSubLevel = player.isShiftKeyDown();
         player.swing(hand);
 
@@ -100,7 +101,7 @@ public class ClientHandleHandler extends BlockHoldInteraction {
                 this.deltaRange(player, 0.5f);
             }
 
-            VeilPacketManager.server().sendPacket(new UpdatePlayerUsingHandlePacket(-1, false, interactionPos));
+            PacketChannel.server().sendPacket(new UpdatePlayerUsingHandlePacket(-1, false, interactionPos));
 
             final Vec3 eyePos = player.getEyePosition();
             final Vec3 goalEyePos = JOMLConversion.toMojang(globalTarget).add(player.getLookAngle().scale(-(this.desiredRange * 0.4f) - Math.max(-player.getLookAngle().y, 0)));
@@ -184,7 +185,7 @@ public class ClientHandleHandler extends BlockHoldInteraction {
     }
 
     public void deltaRange(final Player player, final float delta) {
-        this.desiredRange = (float) Math.clamp(this.desiredRange + delta, 1, Math.min(player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue(), HandleBlockEntity.MAX_HANDLE_RANGE));
+        this.desiredRange = (float) Mth.clamp(this.desiredRange + delta, 1, Math.min(player.getBlockReach(), HandleBlockEntity.MAX_HANDLE_RANGE));
     }
 
     @Override
@@ -206,6 +207,6 @@ public class ClientHandleHandler extends BlockHoldInteraction {
     }
 
     private void sendUpdate(final boolean remove) {
-        VeilPacketManager.server().sendPacket(new UpdatePlayerUsingHandlePacket(remove ? -1 : this.desiredRange, remove, this.getInteractionPos()));
+        PacketChannel.server().sendPacket(new UpdatePlayerUsingHandlePacket(remove ? -1 : this.desiredRange, remove, this.getInteractionPos()));
     }
 }

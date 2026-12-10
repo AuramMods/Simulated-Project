@@ -2,61 +2,61 @@ package dev.simulated_team.simulated.content.navigation_targets;
 
 import dev.simulated_team.simulated.content.blocks.nav_table.NavTableBlockEntity;
 import dev.simulated_team.simulated.content.blocks.nav_table.navigation_target.NavigationTarget;
-import dev.simulated_team.simulated.index.SimTags;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.MapDecorations;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapBanner;
-import net.minecraft.world.level.saveddata.maps.MapId;
+import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Collection;
+import java.util.EnumSet;
 
 public class MapNavigationTarget implements NavigationTarget {
-	@Override
-	public @Nullable Vec3 getTarget(final NavTableBlockEntity navBE, final ItemStack self) {
-		final Level level = navBE.getLevel();
-		final Vec3 pos = navBE.getProjectedSelfPos();
-		return getNearestDecorationPos(level, pos, self);
-	}
+    // These are the exploration markers available in Minecraft 1.20.1.
+    private static final EnumSet<MapDecoration.Type> TARGETS = EnumSet.of(
+            MapDecoration.Type.MANSION, MapDecoration.Type.MONUMENT, MapDecoration.Type.RED_X);
 
-	private static Vec3 getNearestDecorationPos(final Level level, final Vec3 pos, final ItemStack stack) {
-		final MapDecorations decorations = stack.getComponents().get(DataComponents.MAP_DECORATIONS);
-		final MapId mapId = stack.getComponents().get(DataComponents.MAP_ID);
-		if(decorations != null && mapId != null) {
+    @Override
+    public @Nullable Vec3 getTarget(final NavTableBlockEntity navBE, final ItemStack stack) {
+        if (MapItem.getMapId(stack) == null) {
+            return null;
+        }
 
-			double closestDist = Double.POSITIVE_INFINITY;
-			Vec3 closestPos = null;
-			for (final MapDecorations.Entry decoration : decorations.decorations().values()) {
-				if(!decoration.type().is(SimTags.Misc.NAV_TABLE_FINDABLE))
-					continue;
+        final Vec3 pos = navBE.getProjectedSelfPos();
+        double closestDistance = Double.POSITIVE_INFINITY;
+        Vec3 closest = null;
 
-				final double dist = pos.distanceToSqr(decoration.x(), pos.y(), decoration.z());
-				if(dist < closestDist) {
-					closestPos = new Vec3(decoration.x(), pos.y(), decoration.z());
-					closestDist = dist;
-				}
-			}
+        final CompoundTag stackTag = stack.getTag();
+        if (stackTag != null) {
+            for (final Tag tag : stackTag.getList("Decorations", Tag.TAG_COMPOUND)) {
+                final CompoundTag marker = (CompoundTag) tag;
+                if (!TARGETS.contains(MapDecoration.Type.byIcon(marker.getByte("type")))) {
+                    continue;
+                }
+                final double x = marker.getDouble("x");
+                final double z = marker.getDouble("z");
+                final double distance = pos.distanceToSqr(x, pos.y, z);
+                if (distance < closestDistance) {
+                    closest = new Vec3(x, pos.y, z);
+                    closestDistance = distance;
+                }
+            }
+        }
 
-			final MapItemSavedData mapData = level.getMapData(mapId);
-			if (mapData != null) {
-				final Collection<MapBanner> banners = mapData.getBanners();
-				for (final MapBanner banner : banners) {
-					final Vec3 bannerPos = banner.pos().getCenter();
-					final double dist = pos.distanceToSqr(bannerPos.x(), pos.y(), bannerPos.z());
-					if(dist < closestDist) {
-						closestPos = bannerPos;
-						closestDist = dist;
-					}
-				}
-			}
-
-			return closestPos;
-		}
-
-		return null;
-	}
+        final MapItemSavedData map = MapItem.getSavedData(stack, navBE.getLevel());
+        if (map != null) {
+            for (final MapBanner banner : map.getBanners()) {
+                final Vec3 bannerPos = Vec3.atCenterOf(banner.getPos());
+                final double distance = pos.distanceToSqr(bannerPos.x, pos.y, bannerPos.z);
+                if (distance < closestDistance) {
+                    closest = bannerPos;
+                    closestDistance = distance;
+                }
+            }
+        }
+        return closest;
+    }
 }

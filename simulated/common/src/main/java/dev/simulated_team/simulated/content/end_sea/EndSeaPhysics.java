@@ -19,8 +19,8 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.simulated_team.simulated.data.advancements.SimAdvancements;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
@@ -42,14 +42,14 @@ public record EndSeaPhysics(ResourceLocation dimension, Optional<Integer> priori
      */
     public static final Codec<EndSeaPhysics> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ResourceLocation.CODEC.fieldOf("dimension").forGetter(EndSeaPhysics::dimension),
-            Codec.optionalField("priority", Codec.INT, true).forGetter(EndSeaPhysics::priority),
+            Codec.INT.optionalFieldOf("priority").forGetter(EndSeaPhysics::priority),
             Codec.DOUBLE.fieldOf("start_y").forGetter(EndSeaPhysics::startY),
             Codec.DOUBLE.optionalFieldOf("depth_gradient", 1d).forGetter(EndSeaPhysics::depthGradient),
             Codec.DOUBLE.optionalFieldOf("drag", 1d).forGetter(EndSeaPhysics::drag)
     ).apply(instance, EndSeaPhysics::new));
 
-    public static final StreamCodec<ByteBuf, EndSeaPhysics> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC);
+    public static final PacketCodec<ByteBuf, EndSeaPhysics> STREAM_CODEC =
+            PacketBufferCodecs.fromCodec(CODEC);
 
     public void physicsTick(final double substepTimeStep, final ServerLevel level) {
         final BoundingBox3dc bounds = new BoundingBox3d(-30_000_000, -10_000, -30_000_000, 30_000_000, 10_000, 30_000_000);

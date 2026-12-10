@@ -47,7 +47,6 @@ public final class Simulated {
         SimEntityTypes.register();
         SimMenuTypes.register();
         SimNavigationTargets.register();
-        SimDataComponents.register();
         SimItemAttributeTypes.init();
 
         SimulatedCommonEvents.register();
@@ -64,7 +63,7 @@ public final class Simulated {
             final Rarity rarity = item.getDefaultInstance().getRarity();
             FontHelper.Palette color = FontHelper.Palette.STANDARD_CREATE;
             if (rarity == Rarity.EPIC)
-                color = new FontHelper.Palette(TooltipHelper.styleFromColor(SimColors.EPIC_OURPLE), TooltipHelper.styleFromColor(rarity.color()));
+                color = new FontHelper.Palette(TooltipHelper.styleFromColor(SimColors.EPIC_OURPLE), rarity.getStyleModifier().apply(net.minecraft.network.chat.Style.EMPTY));
 
             return new ItemDescription
                     .Modifier(item, color)

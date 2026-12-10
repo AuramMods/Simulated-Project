@@ -5,7 +5,9 @@ import dev.simulated_team.simulated.network.packets.handle.ClientboundPlayersHol
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.createmod.catnip.platform.CatnipServices;
+import dev.simulated_team.simulated.network.PacketChannel;
+import net.minecraft.server.MinecraftServer;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.Map;
@@ -57,6 +59,9 @@ public class ServerHandleHoldingHandler {
 	}
 
 	public static void sync() {
-		CatnipServices.NETWORK.sendToAllClients(new ClientboundPlayersHoldingHandlePacket(holdingPlayers.keySet()));
+		final MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+		if (server != null) {
+			PacketChannel.all(server).sendPacket(new ClientboundPlayersHoldingHandlePacket(holdingPlayers.keySet()));
+		}
 	}
 }

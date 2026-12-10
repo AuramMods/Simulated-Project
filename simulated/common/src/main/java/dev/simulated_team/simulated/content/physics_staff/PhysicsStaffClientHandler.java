@@ -16,7 +16,7 @@ import dev.simulated_team.simulated.network.packets.physics_staff.PhysicsStaffDr
 import dev.simulated_team.simulated.service.SimConfigService;
 import dev.simulated_team.simulated.util.SimDistUtil;
 import dev.simulated_team.simulated.util.click_interactions.InteractCallback;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -91,8 +91,8 @@ public class PhysicsStaffClientHandler {
             return savedPos;
         }
 
-        final Vec3 viewDirection = player.calculateViewVector(0.0f, player.getPreciseBodyRotation(pt));
-        final Vec3 handDirection = player.calculateViewVector(0.0f, player.getPreciseBodyRotation(pt) + 90.0f);
+        final Vec3 viewDirection = Vec3.directionFromRotation(0.0f, Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot));
+        final Vec3 handDirection = Vec3.directionFromRotation(0.0f, Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot) + 90.0f);
         return player.getPosition(pt).add(0.0, 1.28, 0.0).add(viewDirection.scale(1.275)).add(handDirection.scale(0.325 * (mainHand ? 1 : -1)));
     }
 
@@ -196,7 +196,7 @@ public class PhysicsStaffClientHandler {
     }
 
     private void lockSubLevel(final SubLevel subLevel, final Vec3 hitLocation, final LocalPlayer player, final InteractionHand hand) {
-        VeilPacketManager.server().sendPacket(new PhysicsStaffActionPacket(PhysicsStaffAction.LOCK, subLevel.getUniqueId(), JOMLConversion.toJOML(hitLocation)));
+        PacketChannel.server().sendPacket(new PhysicsStaffActionPacket(PhysicsStaffAction.LOCK, subLevel.getUniqueId(), JOMLConversion.toJOML(hitLocation)));
 
         final SoundEvent soundEvent = this.isLocked(subLevel) ? SimSoundEvents.STAFF_UNLOCK.event() : SimSoundEvents.STAFF_LOCK.event();
         player.playSound(soundEvent);
@@ -332,7 +332,7 @@ public class PhysicsStaffClientHandler {
 
         final Vec3 goalPosition = player.getLookAngle().scale(session.distance);
 
-        VeilPacketManager.server().sendPacket(new PhysicsStaffDragPacket(
+        PacketChannel.server().sendPacket(new PhysicsStaffDragPacket(
                 session.dragSubLevel.getUniqueId(),
                 JOMLConversion.toJOML(goalPosition),
                 session.dragLocalAnchor,
@@ -344,7 +344,7 @@ public class PhysicsStaffClientHandler {
         final ClientDragSession session = this.dragSession;
         assert session != null;
 
-        VeilPacketManager.server().sendPacket(new PhysicsStaffActionPacket(PhysicsStaffAction.STOP_DRAG, session.dragSubLevel.getUniqueId(), session.dragLocalAnchor));
+        PacketChannel.server().sendPacket(new PhysicsStaffActionPacket(PhysicsStaffAction.STOP_DRAG, session.dragSubLevel.getUniqueId(), session.dragLocalAnchor));
         this.dragSession = null;
         this.state = State.PASSIVE;
 
@@ -422,7 +422,7 @@ public class PhysicsStaffClientHandler {
     }
 
     private double clampDistance(final double distance) {
-        return Math.clamp(distance, 2.0, PhysicsStaffItem.RANGE);
+        return Mth.clamp(distance, 2.0, PhysicsStaffItem.RANGE);
     }
 
     private boolean isRotating() {
@@ -556,7 +556,7 @@ public class PhysicsStaffClientHandler {
                 assert handler.dragSession != null;
                 assert mc.player != null;
 
-                final Vec3 axis = mc.player.calculateViewVector(0.0f, mc.player.getYRot() - 90.0f);
+                final Vec3 axis = Vec3.directionFromRotation(0.0f, mc.player.getYRot() - 90.0f);
                 final Quaterniond orientation = handler.dragSession.dragOrientation();
 
                 final SimItemConfigs config = SimConfigService.INSTANCE.client().itemConfig;

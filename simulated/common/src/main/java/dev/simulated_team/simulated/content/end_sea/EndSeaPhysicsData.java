@@ -6,7 +6,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.network.packets.end_sea.ClientboundEndSeaPacket;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -49,7 +49,7 @@ public class EndSeaPhysicsData {
         }
     }
 
-    public static void syncDataPacket(final VeilPacketManager.PacketSink sink) {
+    public static void syncDataPacket(final PacketChannel.PacketSink sink) {
         sink.sendPacket(new ClientboundEndSeaPacket(END_SEA_PHYSICS_DATA.entrySet().stream().map(Map.Entry::getValue).toList()));
     }
 
@@ -80,11 +80,11 @@ public class EndSeaPhysicsData {
                 try {
                     final DataResult<EndSeaPhysics> dataResult = EndSeaPhysics.CODEC.parse(JsonOps.INSTANCE, entry.getValue());
 
-                    if (dataResult.isError()) {
+                    if (dataResult.error().isPresent()) {
                         Simulated.LOGGER.error(String.valueOf(dataResult.error().get()));
                     }
 
-                    final EndSeaPhysics physics = dataResult.getOrThrow();
+                    final EndSeaPhysics physics = dataResult.getOrThrow(false, ignored -> {});
                     final ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, physics.dimension());
 
                     EndSeaPhysicsData.addKeyWithPriority(dimension, physics);

@@ -4,30 +4,27 @@ import com.mojang.serialization.DataResult;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter.LinkedTypewriterEntries;
 import dev.simulated_team.simulated.index.SimBlocks;
-import foundry.veil.api.network.handler.ServerPacketContext;
-import net.minecraft.core.component.DataComponents;
+import dev.simulated_team.simulated.index.SimBlockEntityTypes;
+import dev.simulated_team.simulated.network.ServerPacketContext;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.RegistryOps;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.level.Level;
 
-public record TypewriterSaveKeyToItemPacket(InteractionHand hand, LinkedTypewriterEntries.KeyboardEntry entry) implements CustomPacketPayload {
+public record TypewriterSaveKeyToItemPacket(InteractionHand hand, LinkedTypewriterEntries.KeyboardEntry entry) implements SimPacket {
 
-    public static Type<TypewriterSaveKeyToItemPacket> TYPE = new Type<>(Simulated.path("linked_typewriter_bind_item"));
+    public static Type<TypewriterSaveKeyToItemPacket> TYPE = new Type<>(Simulated.path("linked_typewriter_bind_item"), TypewriterSaveKeyToItemPacket.class);
 
-    public static StreamCodec<RegistryFriendlyByteBuf, TypewriterSaveKeyToItemPacket> CODEC = StreamCodec.composite(
-            ByteBufCodecs.INT, (packet) -> packet.hand.ordinal(),
+    public static PacketCodec<FriendlyByteBuf, TypewriterSaveKeyToItemPacket> CODEC = PacketCodec.composite(
+            PacketBufferCodecs.INT, (packet) -> packet.hand.ordinal(),
             LinkedTypewriterEntries.KeyboardEntry.STREAM_CODEC, TypewriterSaveKeyToItemPacket::entry,
             (h, e) -> new TypewriterSaveKeyToItemPacket(InteractionHand.values()[h], e));
 
@@ -35,21 +32,19 @@ public record TypewriterSaveKeyToItemPacket(InteractionHand hand, LinkedTypewrit
         final ServerPlayer player = context.player();
         final ItemStack item = player.getItemInHand(this.hand);
 
-        CompoundTag currentTag = new CompoundTag();
-        if (item.has(DataComponents.BLOCK_ENTITY_DATA)) {
-            currentTag = item.get(DataComponents.BLOCK_ENTITY_DATA).copyTag();
-        } else {
-            currentTag.putString("id", item.getItem().toString());
+        if (!item.is(SimBlocks.LINKED_TYPEWRITER.asItem())) {
+            return;
         }
+        final CompoundTag storedTag = BlockItem.getBlockEntityData(item);
+        final CompoundTag currentTag = storedTag == null ? new CompoundTag() : storedTag.copy();
 
-        final RegistryOps<Tag> ops = context.level().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        final DataResult<Tag> result = LinkedTypewriterEntries.KeyboardEntry.CODEC.encodeStart(ops, this.entry);
-        if (result.isError()) {
+        final DataResult<Tag> result = LinkedTypewriterEntries.KeyboardEntry.CODEC.encodeStart(NbtOps.INSTANCE, this.entry);
+        if (result.error().isPresent()) {
             Simulated.LOGGER.warn("Unable to process entry for item saving!: {}", result.error().get().message());
             return;
         }
 
-        final CompoundTag entryTag = (CompoundTag) result.getOrThrow();
+        final CompoundTag entryTag = (CompoundTag) result.getOrThrow(false, ignored -> {});
         if (!currentTag.contains("Keys")) {
             currentTag.put("Keys", new ListTag());
         }
@@ -73,13 +68,11 @@ public record TypewriterSaveKeyToItemPacket(InteractionHand hand, LinkedTypewrit
         }
 
         currentTag.put("Keys", keys);
-        if (item.is(SimBlocks.LINKED_TYPEWRITER.asItem())) {
-            CustomData.set(DataComponents.BLOCK_ENTITY_DATA, item, currentTag);
-        }
+        BlockItem.setBlockEntityData(item, SimBlockEntityTypes.LINKED_TYPEWRITER.get(), currentTag);
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<? extends SimPacket> type() {
         return TYPE;
     }
 }

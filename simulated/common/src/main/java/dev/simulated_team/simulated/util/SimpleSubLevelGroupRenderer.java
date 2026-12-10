@@ -24,7 +24,7 @@ import dev.simulated_team.simulated.mixin_interface.diagram.VisualizationManager
 import foundry.veil.api.client.render.CameraMatrices;
 import foundry.veil.api.client.render.VeilRenderSystem;
 import foundry.veil.api.client.render.framebuffer.AdvancedFbo;
-import foundry.veil.impl.client.render.perspective.LevelPerspectiveCamera;
+import foundry.veil.impl.client.render.LevelPerspectiveCamera;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import net.minecraft.client.Minecraft;
@@ -42,7 +42,6 @@ public class SimpleSubLevelGroupRenderer {
     private static final LevelPerspectiveCamera CAMERA = new LevelPerspectiveCamera();
     private static final Matrix4f TRANSFORM = new Matrix4f();
     private static final Matrix4f BACKUP_PROJECTION = new Matrix4f();
-    private static final CameraMatrices BACKUP_CAMERA_MATRICES = new CameraMatrices();
     public static boolean RENDERING_SIMPLE = false;
 
     /**
@@ -98,36 +97,50 @@ public class SimpleSubLevelGroupRenderer {
         final LightTexture lightTexture = gameRenderer.lightTexture();
         final VanillaSubLevelBlockEntityRenderer beRenderer = new VanillaSubLevelBlockEntityRenderer(minecraft.getBlockEntityRenderDispatcher(), minecraft.renderBuffers(), new Long2ObjectOpenHashMap<>());
 
-        CAMERA.setup(cameraPosition, null, minecraft.level, orientation, 0f);
+        CAMERA.setup(cameraPosition, null, level, orientation);
 
         final PoseStack poseStack = new PoseStack();
-        poseStack.mulPose(TRANSFORM.set(modelView));
+        poseStack.mulPoseMatrix(TRANSFORM.set(modelView));
         poseStack.mulPose(CAMERA.rotation());
 
         BACKUP_PROJECTION.set(RenderSystem.getProjectionMatrix());
         gameRenderer.resetProjectionMatrix(TRANSFORM.set(projectionMat));
 
         final CameraMatrices matrices = VeilRenderSystem.renderer().getCameraMatrices();
-        matrices.backup(BACKUP_CAMERA_MATRICES);
+        final Matrix4f savedProjection = new Matrix4f(matrices.getProjectionMatrix());
+        final Matrix4f savedView = new Matrix4f(matrices.getViewMatrix());
+        final Vector3f savedPosition = new Vector3f(matrices.getCameraPosition());
+        final float savedNear = matrices.getNearPlane();
+        final float savedFar = matrices.getFarPlane();
 
-        final Matrix4fStack matrix4fstack = RenderSystem.getModelViewStack();
-        matrix4fstack.pushMatrix();
-        matrix4fstack.identity();
-        matrix4fstack.mul(poseStack.last().pose());
+        final PoseStack modelViewStack = RenderSystem.getModelViewStack();
+        modelViewStack.pushPose();
+        modelViewStack.setIdentity();
+        modelViewStack.mulPoseMatrix(poseStack.last().pose());
         RenderSystem.applyModelViewMatrix();
 
-        final AdvancedFbo drawFbo = VeilRenderSystem.renderer().getDynamicBufferManger().getDynamicFbo(fbo);
-        drawFbo.bind(true);
+        fbo.bind(true);
 
         try {
-            Lighting.setupNetherLevel();
+            Lighting.setupNetherLevel(RenderSystem.getModelViewMatrix());
             ((LightTextureExtension) lightTexture).simulated$makeDiagramLightTexture(0.65f);
 
             SimpleSubLevelGroupRenderer.RENDERING_SIMPLE = true;
             for (final RenderType layer : RenderType.chunkBufferLayers()) {
                 layer.setupRenderState();
                 final ShaderInstance shader = RenderSystem.getShader();
-                shader.setDefaultUniforms(VertexFormat.Mode.QUADS, RenderSystem.getModelViewMatrix(), projectionMat, minecraft.getWindow());
+                if (shader.MODEL_VIEW_MATRIX != null) {
+                    shader.MODEL_VIEW_MATRIX.set(RenderSystem.getModelViewMatrix());
+                }
+                if (shader.PROJECTION_MATRIX != null) {
+                    shader.PROJECTION_MATRIX.set(projectionMat);
+                }
+                if (shader.COLOR_MODULATOR != null) {
+                    shader.COLOR_MODULATOR.set(RenderSystem.getShaderColor());
+                }
+                for (int sampler = 0; sampler < 12; sampler++) {
+                    shader.setSampler("Sampler" + sampler, RenderSystem.getShaderTexture(sampler));
+                }
                 shader.apply();
                 SubLevelRenderDispatcher.get().renderSectionLayer(subLevels, layer, shader, cameraPosition.x, cameraPosition.y, cameraPosition.z, RenderSystem.getModelViewMatrix(), projectionMat, partialTicks);
 
@@ -180,7 +193,8 @@ public class SimpleSubLevelGroupRenderer {
 
                     final PoseStack beMatrices = new PoseStack();
                     beMatrices.pushPose();
-                    beMatrices.mulPose(transformation);
+                    beMatrices.mulPoseMatrix(transformation);
+                    transformation.normal(beMatrices.last().normal());
                     beRenderer.renderBlockEntities(embeddingInfo.blockEntities(), beMatrices, partialTicks, -chunkOffset.x, -chunkOffset.y, -chunkOffset.z);
                     beMatrices.popPose();
 
@@ -196,7 +210,7 @@ public class SimpleSubLevelGroupRenderer {
 
                 final PoseStack entityPoseStack = new PoseStack();
                 entityPoseStack.pushPose();
-                entityPoseStack.mulPose(TRANSFORM.set(modelView));
+                entityPoseStack.mulPoseMatrix(TRANSFORM.set(modelView));
 
                 for (final Entity entity : entities) {
                     if (Sable.HELPER.getContaining(entity) != entitySubLevel && Sable.HELPER.getTrackingOrVehicleSubLevel(entity) != entitySubLevel) {
@@ -207,9 +221,7 @@ public class SimpleSubLevelGroupRenderer {
                         continue;
                     }
 
-                    final float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(!level.tickRateManager().isEntityFrozen(entity));
-
-                    minecraft.levelRenderer.renderEntity(entity, cameraPosition.x, cameraPosition.y, cameraPosition.z, partialTick, entityPoseStack, bufferSource);
+                    minecraft.levelRenderer.renderEntity(entity, cameraPosition.x, cameraPosition.y, cameraPosition.z, partialTicks, entityPoseStack, bufferSource);
                 }
                 entityPoseStack.popPose();
             }
@@ -221,15 +233,15 @@ public class SimpleSubLevelGroupRenderer {
             bufferSource.endBatch();
         } finally {
             if (level.effects().constantAmbientLight()) {
-                Lighting.setupNetherLevel();
+                Lighting.setupNetherLevel(RenderSystem.getModelViewMatrix());
             } else {
-                Lighting.setupLevel();
+                Lighting.setupLevel(RenderSystem.getModelViewMatrix());
             }
 
-            matrices.restore(BACKUP_CAMERA_MATRICES);
-
-            matrix4fstack.popMatrix();
+            matrices.update(savedProjection, savedView, savedPosition, savedNear, savedFar);
+            modelViewStack.popPose();
             RenderSystem.applyModelViewMatrix();
+            RENDERING_SIMPLE = false;
 
             gameRenderer.resetProjectionMatrix(BACKUP_PROJECTION);
             AdvancedFbo.unbind();

@@ -9,8 +9,7 @@ import dev.simulated_team.simulated.mixin.accessor.CreativeModeInventoryScreenAc
 import dev.simulated_team.simulated.mixin_interface.SpriteContentsExtension;
 import dev.simulated_team.simulated.mixin_interface.TickerExtension;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
-import foundry.veil.api.client.color.Color;
-import foundry.veil.api.client.color.Colorc;
+import java.awt.Color;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntList;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -78,18 +77,19 @@ public class SimulatedCreativeTab {
 				setPlaying(bannerTexture, isHovering);
 			}
 
-			graphics.blitSprite(bannerTexture, x, y, w, h);
+			graphics.blit(x, y, 0, w, h, SimGuiSprites.INSTANCE.sprite(bannerTexture));
 
 			Component text = section.title().text();
 			int textWidth = font.width(text);
 
-			Colorc background = section.title().background();
-			graphics.fill(x + 2, y + 2, x + textWidth + 8, y + h - 2, background.argb());
+			Color background = section.title().background();
+			graphics.fill(x + 2, y + 2, x + textWidth + 8, y + h - 2, background.getRGB());
 
-			Colorc light = section.title().color();
-			Colorc dark = section.title().secondaryColor()
-					.orElse(light.darken(0.2f, new Color()));
-			drawAuraText(graphics, text, dark.argb(), light.argb(), x + 5, y + 5);
+			Color light = section.title().color();
+			Color dark = section.title().secondaryColor()
+					.orElseGet(() -> new Color((int) (light.getRed() * 0.8), (int) (light.getGreen() * 0.8),
+                            (int) (light.getBlue() * 0.8), light.getAlpha()));
+			drawAuraText(graphics, text, dark.getRGB(), light.getRGB(), x + 5, y + 5);
 		}
 		ps.popPose();
 		RenderSystem.disableDepthTest();
@@ -105,7 +105,7 @@ public class SimulatedCreativeTab {
 		PoseStack ps = graphics.pose();
 		ps.pushPose();
 		ps.translate(0, 0, 1);
-		Matrix4f pose = ps.last().copy().pose();
+		Matrix4f pose = ps.last().pose();
 		Vector3f position = pose.transformPosition(new Vector3f(x, y, 0));
 		Vector3f corner = pose.transformPosition(new Vector3f(x + font.width(text), y + font.lineHeight / 1.8f, 0));
 
@@ -167,7 +167,7 @@ public class SimulatedCreativeTab {
 			ResourceLocation id = SimResourceManagers.SIMULATED_SECTION.getId(key);
 			SECTION_Y_VALUES.put(id, y);
 			SECTION_ITEM_COUNTS.add(itemCount);
-			final int rowCount = Math.ceilDiv(itemCount, ITEMS_PER_ROW);
+			final int rowCount = (itemCount + ITEMS_PER_ROW - 1) / ITEMS_PER_ROW;
 			y += rowCount + 1;
 		}
 	}
@@ -211,7 +211,7 @@ public class SimulatedCreativeTab {
 	}
 
 	public static void setPlaying(ResourceLocation resourceLocation, boolean playing) {
-		TextureAtlasSprite sprite = Minecraft.getInstance().getGuiSprites().getSprite(resourceLocation);
+		TextureAtlasSprite sprite = SimGuiSprites.INSTANCE.sprite(resourceLocation);
 		SpriteContents.Ticker ticker = ((SpriteContentsExtension) sprite.contents()).simulated$getTicker();
 		if (ticker instanceof TickerExtension extension) {
 			extension.simulated$setPlaying(playing);

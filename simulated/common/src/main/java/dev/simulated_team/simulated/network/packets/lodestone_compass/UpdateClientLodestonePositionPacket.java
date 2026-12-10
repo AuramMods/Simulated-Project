@@ -1,25 +1,25 @@
 package dev.simulated_team.simulated.network.packets.lodestone_compass;
 
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.navigation_targets.lodestone_compass_compatability.ClientLodestonePositions;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.simulated_team.simulated.network.ClientPacketContext;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3d;
 
 import java.util.UUID;
 
-public record UpdateClientLodestonePositionPacket(UUID id, Vector3d sentPosition) implements CustomPacketPayload {
+public record UpdateClientLodestonePositionPacket(UUID id, Vector3d sentPosition) implements SimPacket {
 
-	public static final Type<UpdateClientLodestonePositionPacket> TYPE = new Type<>(Simulated.path("update_client_lodestone"));
+	public static final Type<UpdateClientLodestonePositionPacket> TYPE = new Type<>(Simulated.path("update_client_lodestone"), UpdateClientLodestonePositionPacket.class);
 
-	public static final StreamCodec<ByteBuf, UpdateClientLodestonePositionPacket> STREAM_CODEC = StreamCodec.composite(
-			UUIDUtil.STREAM_CODEC, UpdateClientLodestonePositionPacket::id,
-			StreamCodec.of((byteBuf, p) -> {
+	public static final PacketCodec<ByteBuf, UpdateClientLodestonePositionPacket> STREAM_CODEC = PacketCodec.composite(
+			PacketBufferCodecs.UUID, UpdateClientLodestonePositionPacket::id,
+			PacketCodec.of((byteBuf, p) -> {
 				byteBuf.writeDouble(p.x);
 				byteBuf.writeDouble(p.y);
 				byteBuf.writeDouble(p.z);
@@ -29,11 +29,11 @@ public record UpdateClientLodestonePositionPacket(UUID id, Vector3d sentPosition
 	);
 
 	@Override
-	public Type<? extends CustomPacketPayload> type() {
+	public Type<? extends SimPacket> type() {
 		return TYPE;
 	}
 
-	public void handle(final PacketContext context) {
+	public void handle(final ClientPacketContext context) {
 		final Level level = context.level();
 		if (level instanceof final ClientLevel cl) {
 			final ClientLodestonePositions positions = ClientLodestonePositions.clientPositions.get(cl);

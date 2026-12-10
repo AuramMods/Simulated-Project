@@ -6,18 +6,18 @@ import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.index.SimItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import net.neoforged.neoforge.common.Tags;
+import net.minecraftforge.common.Tags;
 
 import java.util.concurrent.CompletableFuture;
 
 public class SimFillingRecipes extends FillingRecipeGen {
     private final GeneratedRecipe HONEY_GLUE = this.create("honey_glue",
-            b -> b.require(Tags.Fluids.HONEY, 500)
+            b -> b.require(com.simibubi.create.AllTags.AllFluidTags.HONEY.tag, 500)
                   .require(CommonMetal.IRON.plates)
                   .output(SimItems.HONEY_GLUE));
 
     public SimFillingRecipes(final PackOutput output, final CompletableFuture<HolderLookup.Provider> lookupProvider) {
-        super(output, lookupProvider, Simulated.MOD_ID);
+        super(output, Simulated.MOD_ID);
     }
 
     @Override

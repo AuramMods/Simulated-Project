@@ -22,7 +22,7 @@ import dev.simulated_team.simulated.index.SimStats;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.DiagramDataPacket;
 import dev.simulated_team.simulated.network.packets.contraption_diagram.DiagramOpenPacket;
 import dev.simulated_team.simulated.util.SimColors;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -32,8 +32,9 @@ import net.minecraft.core.Direction.Axis;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -53,8 +54,9 @@ import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.network.NetworkHooks;
 import org.joml.Vector3d;
 import org.joml.Vector3dc;
 
@@ -142,7 +144,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
             final DiagramDataPacket dataPacket = makeDiagramDataPacket(ticket.subLevel());
 
             for (final var player : ticket.players()) {
-                VeilPacketManager.player(player).sendPacket(dataPacket);
+                PacketChannel.player(player).sendPacket(dataPacket);
             }
 
             subLevel.enableIndividualQueuedForcesTracking(false);
@@ -200,7 +202,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
         tag.putInt("Size", this.size);
 
         if (this.config != null) {
-            tag.put("Config", DiagramConfig.CODEC.encodeStart(NbtOps.INSTANCE, this.config).getOrThrow());
+            tag.put("Config", DiagramConfig.CODEC.encodeStart(NbtOps.INSTANCE, this.config).getOrThrow(false, ignored -> {}));
         }
 
         super.addAdditionalSaveData(tag);
@@ -220,7 +222,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
 
         if (tag.contains("Config", Tag.TAG_COMPOUND)) {
             final CompoundTag configTag = tag.getCompound("Config");
-            this.config = DiagramConfig.CODEC.parse(NbtOps.INSTANCE, configTag).getOrThrow();
+            this.config = DiagramConfig.CODEC.parse(NbtOps.INSTANCE, configTag).getOrThrow(false, ignored -> {});
         } else {
             this.config = DiagramConfig.makeDefault(this);
         }
@@ -250,13 +252,12 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     }
 
     @Override
-    public EntityDimensions getDimensions(final Pose pose) {
-        return super.getDimensions(pose).withEyeHeight(0);
+    protected float getEyeHeight(final Pose pose, final EntityDimensions dimensions) {
+        return 0.0F;
     }
 
-    @Override
-    protected AABB calculateBoundingBox(final BlockPos blockPos, final Direction direction) {
-        Vec3 pos = Vec3.atLowerCornerOf(this.getPos())
+    private AABB calculateBoundingBox(final BlockPos blockPos, final Direction direction) {
+        Vec3 pos = Vec3.atLowerCornerOf(blockPos)
                 .add(.5, .5, .5)
                 .subtract(Vec3.atLowerCornerOf(direction.getNormal())
                         .scale(0.46875));
@@ -389,7 +390,12 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
     }
 
     @Override
-    protected void defineSynchedData(final SynchedEntityData.Builder builder) {
+    public Packet<ClientGamePacketListener> getAddEntityPacket() {
+        return NetworkHooks.getEntitySpawningPacket(this);
+    }
+
+    @Override
+    protected void defineSynchedData() {
 
     }
 
@@ -400,7 +406,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
 
     @Override
     @OnlyIn(Dist.CLIENT)
-    public void lerpTo(final double pX, final double pY, final double pZ, final float pYRot, final float pXRot, final int pSteps) {
+    public void lerpTo(final double pX, final double pY, final double pZ, final float pYRot, final float pXRot, final int pSteps, final boolean teleport) {
         final BlockPos blockpos =
                 this.pos.offset(BlockPos.containing(pX - this.getX(), pY - this.getY(), pZ - this.getZ()));
         this.setPos(blockpos.getX(), blockpos.getY(), blockpos.getZ());
@@ -426,7 +432,7 @@ public class DiagramEntity extends HangingEntity implements ISyncPersistentData,
 
             if (subLevel != null) {
                 DiagramEntity.queueDiagramDataFor(subLevel, ((ServerPlayer) player));
-                VeilPacketManager.player((ServerPlayer) player).sendPacket(new DiagramOpenPacket(this.getId(), this.config));
+                PacketChannel.player((ServerPlayer) player).sendPacket(new DiagramOpenPacket(this.getId(), this.config));
                 SimStats.INTERACT_WITH_CONTRAPTION_DIAGRAM.awardTo(player);
                 SimAdvancements.MEASURE_ONCE_BUILD_TWICE.awardTo(player);
             }

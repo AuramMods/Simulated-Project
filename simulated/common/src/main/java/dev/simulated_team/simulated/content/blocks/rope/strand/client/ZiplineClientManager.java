@@ -13,7 +13,7 @@ import dev.simulated_team.simulated.service.SimConfigService;
 import dev.simulated_team.simulated.util.SimColors;
 import dev.simulated_team.simulated.util.SimMathUtils;
 import dev.simulated_team.simulated.util.click_interactions.InteractCallback;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.createmod.catnip.animation.AnimationTickHolder;
 import net.minecraft.client.KeyMapping;
@@ -59,7 +59,7 @@ public class ZiplineClientManager implements InteractCallback {
             return;
         }
 
-        final double maxRange = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
+        final double maxRange = mc.player.getBlockReach() + 1;
         final HitResult hitResult = mc.hitResult;
 
         final ClientLevelRopeManager ropeManager = ClientLevelRopeManager.getOrCreate(mc.level);
@@ -192,8 +192,8 @@ public class ZiplineClientManager implements InteractCallback {
 
         final ClosestQuery query = getClosestPointOnStrand(strand, playerPosition);
 
-        final boolean isEnd = query.position().distanceSquared(strand.getPoints().getLast().position()) < 0.25;
-        final boolean isStart = query.position().distanceSquared(strand.getPoints().getFirst().position()) < 0.25;
+        final boolean isEnd = query.position().distanceSquared(strand.getPoints().get(strand.getPoints().size() - 1).position()) < 0.25;
+        final boolean isStart = query.position().distanceSquared(strand.getPoints().get(0).position()) < 0.25;
 
         final Vec3 mojNormal = new Vec3(query.normal.x, query.normal.y, query.normal.z);
 
@@ -210,7 +210,7 @@ public class ZiplineClientManager implements InteractCallback {
         final Vec3 diff = target.subtract(playerPosition);
         final Vec3 normal = JOMLConversion.toMojang(query.normal());
         final Vec3 assistanceForce = normal.scale(mc.player.getDeltaMovement().dot(normal)).scale(0.04);
-        final double reach = mc.player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
+        final double reach = mc.player.getBlockReach() + 1;
 
         if (diff.lengthSqr() > reach * reach) {
             disembark();
@@ -228,11 +228,11 @@ public class ZiplineClientManager implements InteractCallback {
         mc.player.fallDistance = 0.0f;
 
         if (AnimationTickHolder.getTicks() % 10 == 0)
-            VeilPacketManager.server().sendPacket(new RopeRidingPacket(ridingRope, false));
+            PacketChannel.server().sendPacket(new RopeRidingPacket(ridingRope, false));
     }
 
     public static boolean canStartRidingDistance(final ClosestQuery query, final Player player) {
-        final double reach = player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) + 1;
+        final double reach = player.getBlockReach() + 1;
         return query.position.distanceSquared(JOMLConversion.toJOML(player.position())) <= reach * reach;
     }
 
@@ -315,12 +315,12 @@ public class ZiplineClientManager implements InteractCallback {
         ridingRope = rope;
         mc.player.getAbilities().flying = false;
         mc.player.stopFallFlying();
-        VeilPacketManager.server().sendPacket(new RopeRidingPacket(ridingRope, false));
+        PacketChannel.server().sendPacket(new RopeRidingPacket(ridingRope, false));
     }
 
     public static void disembark() {
         if (ridingRope != null)
-            VeilPacketManager.server().sendPacket(new RopeRidingPacket(ridingRope, true));
+            PacketChannel.server().sendPacket(new RopeRidingPacket(ridingRope, true));
 
         ridingRope = null;
         Minecraft.getInstance()
@@ -358,7 +358,7 @@ public class ZiplineClientManager implements InteractCallback {
         }
 
         if (isDestroyer || (isWrench && mc.player.isShiftKeyDown())) {
-            VeilPacketManager.server().sendPacket(new RopeBreakPacket(hoveringRope));
+            PacketChannel.server().sendPacket(new RopeBreakPacket(hoveringRope));
             mc.player.swing(InteractionHand.MAIN_HAND);
             return new Result(true);
         }

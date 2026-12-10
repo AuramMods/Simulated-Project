@@ -1,7 +1,5 @@
 package dev.simulated_team.simulated.content.blocks.nameplate;
 
-import com.mojang.serialization.MapCodec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.block.IBE;
 import com.tterrag.registrate.util.entry.BlockEntry;
@@ -22,7 +20,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -56,8 +54,6 @@ import java.util.function.Predicate;
 public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<NameplateBlockEntity>, IWrenchable, BlockSubLevelAssemblyListener {
 
     public static final EnumProperty<Position> POSITION = EnumProperty.create("position", Position.class);
-    public static final MapCodec<NameplateBlock> CODEC = RecordCodecBuilder.mapCodec((instance) -> instance.group(propertiesCodec(), DyeColor.CODEC.fieldOf("DyeColor").forGetter(NameplateBlock::getColor)).apply(instance, NameplateBlock::new));
-
     private static final int placementHelperId = PlacementHelpers.register(new PlacementHelper());
 
     protected final DyeColor color;
@@ -149,20 +145,21 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(final ItemStack itemStack, final BlockState blockState, final Level level, final BlockPos blockPos, final Player player, final InteractionHand interactionHand, final BlockHitResult blockHitResult) {
+    public InteractionResult use(final BlockState blockState, final Level level, final BlockPos blockPos, final Player player, final InteractionHand interactionHand, final BlockHitResult blockHitResult) {
+        final ItemStack itemStack = player.getItemInHand(interactionHand);
         if (!player.isShiftKeyDown() && player.mayBuild()) {
             final IPlacementHelper placementHelper = PlacementHelpers.get(placementHelperId);
             if (itemStack.getItem() instanceof final BlockItem bi && blockState.is(bi.getBlock()) && placementHelper.matchesItem(itemStack)) {
-                final ItemInteractionResult result = placementHelper.getOffset(player, level, blockState, blockPos, blockHitResult)
+                final InteractionResult result = placementHelper.getOffset(player, level, blockState, blockPos, blockHitResult)
                         .placeInWorld(level, (BlockItem) itemStack.getItem(), player, interactionHand, blockHitResult);
-                if (result == ItemInteractionResult.SUCCESS) {
-                    return ItemInteractionResult.SUCCESS;
+                if (result == InteractionResult.SUCCESS) {
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
 
         if (player.isShiftKeyDown()) {
-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return InteractionResult.PASS;
         }
 
         final ItemStack heldItem = player.getItemInHand(interactionHand);
@@ -193,7 +190,7 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
                     nbe.sendData();
                 }
             });
-            return success.booleanValue() ? ItemInteractionResult.SUCCESS : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            return success.booleanValue() ? InteractionResult.SUCCESS : InteractionResult.PASS;
         }
 
         if (level.isClientSide) {
@@ -207,7 +204,7 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
             });
         }
 
-        return ItemInteractionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -245,11 +242,6 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
 
     public DyeColor getColor() {
         return this.color;
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override
@@ -321,7 +313,7 @@ public class NameplateBlock extends HorizontalDirectionalBlock implements IBE<Na
             if (directions.isEmpty())
                 return PlacementOffset.fail();
             else {
-                return PlacementOffset.success(blockPos.relative(directions.getFirst()),
+                return PlacementOffset.success(blockPos.relative(directions.get(0)),
                         s -> s.setValue(FACING, blockState.getValue(FACING)));
             }
         }

@@ -1,6 +1,6 @@
 package dev.simulated_team.simulated.content.blocks.redstone.linked_typewriter;
 
-import com.simibubi.create.AllDataComponents;
+import com.simibubi.create.content.redstone.link.controller.LinkedControllerItem;
 import com.simibubi.create.content.redstone.link.RedstoneLinkNetworkHandler;
 import com.simibubi.create.foundation.utility.ControlsUtil;
 import dev.simulated_team.simulated.index.SimSoundEvents;
@@ -8,19 +8,18 @@ import dev.simulated_team.simulated.mixin.accessor.KeyMappingsAccessor;
 import dev.simulated_team.simulated.network.packets.linked_typewriter.TypewriterDisconnectUser;
 import dev.simulated_team.simulated.network.packets.linked_typewriter.TypewriterKeyInteractionPacket;
 import dev.simulated_team.simulated.network.packets.linked_typewriter.TypewriterKeySavePacket;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraftforge.items.ItemStackHandler;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import org.lwjgl.glfw.GLFW;
@@ -83,12 +82,12 @@ public class LinkedTypewriterInteractionHandler {
 
         if (getMode() == Mode.ACTIVE &&
                 !LinkedTypewriterBlockEntity.playerInRange(Minecraft.getInstance().player, be.getLevel(), be.getBlockPos())) {
-            VeilPacketManager.server().sendPacket(new TypewriterDisconnectUser(be.getBlockPos()));
+            PacketChannel.server().sendPacket(new TypewriterDisconnectUser(be.getBlockPos()));
             associateTypewriter(null);
         }
 
         if (getMode() != Mode.SCREEN_BINDING && Minecraft.getInstance().screen != null && !be.isRemoved()) {
-            VeilPacketManager.server().sendPacket(new TypewriterDisconnectUser(be.getBlockPos()));
+            PacketChannel.server().sendPacket(new TypewriterDisconnectUser(be.getBlockPos()));
             associateTypewriter(null);
         }
     }
@@ -118,7 +117,7 @@ public class LinkedTypewriterInteractionHandler {
 
                 if (key == GLFW.GLFW_KEY_ESCAPE) {
                     be.disconnectUser();
-                    VeilPacketManager.server().sendPacket(new TypewriterDisconnectUser(be.getBlockPos()));
+                    PacketChannel.server().sendPacket(new TypewriterDisconnectUser(be.getBlockPos()));
 
                     minecraft.setScreen(null);
                 }
@@ -128,7 +127,7 @@ public class LinkedTypewriterInteractionHandler {
                     preventPress(key, scanCode);
 
                     if (action != GLFW.GLFW_REPEAT) {
-                        VeilPacketManager.server().sendPacket(new TypewriterKeyInteractionPacket(be.getBlockPos(), key, scanCode, action));
+                        PacketChannel.server().sendPacket(new TypewriterKeyInteractionPacket(be.getBlockPos(), key, scanCode, action));
                     }
 
                     final LocalPlayer player = minecraft.player;
@@ -211,34 +210,15 @@ public class LinkedTypewriterInteractionHandler {
             return;
         }
 
-        final ItemContainerContents linkedControllerData = item.get(AllDataComponents.LINKED_CONTROLLER_ITEMS);
-
-        final List<ItemStack> linkedControllerItems;
-
-        if (linkedControllerData == null) {
-            final int size = 12;
-            final ObjectArrayList<ItemStack> emptyData = new ObjectArrayList<>(size);
-
-            for (int i = 0; i < size; i++) {
-                emptyData.add(ItemStack.EMPTY);
-            }
-
-            linkedControllerItems = emptyData;
-        } else {
-            linkedControllerItems = new ObjectArrayList<>(linkedControllerData.stream().toList());
-
-            while (linkedControllerItems.size() < 12) {
-                linkedControllerItems.add(ItemStack.EMPTY);
-            }
-        }
+        final ItemStackHandler linkedControllerItems = LinkedControllerItem.getFrequencyItems(item);
 
         final Int2ObjectMap<LinkedTypewriterEntries.KeyboardEntry> newKeyBindings = new Int2ObjectOpenHashMap<>();
 
         int controlIndex = 0;
         for (final KeyMapping mapping : ControlsUtil.getControls()) {
             final int control = ((KeyMappingsAccessor) mapping).getKey().getValue();
-            final ItemStack first = linkedControllerItems.get(2 * controlIndex);
-            final ItemStack second = linkedControllerItems.get(2 * controlIndex + 1);
+            final ItemStack first = linkedControllerItems.getStackInSlot(2 * controlIndex);
+            final ItemStack second = linkedControllerItems.getStackInSlot(2 * controlIndex + 1);
             newKeyBindings.put(control, new LinkedTypewriterEntries.KeyboardEntry(RedstoneLinkNetworkHandler.Frequency.of(first),
                     RedstoneLinkNetworkHandler.Frequency.of(second),
                     control,
@@ -246,7 +226,7 @@ public class LinkedTypewriterInteractionHandler {
             controlIndex++;
         }
 
-        VeilPacketManager.server().sendPacket(new TypewriterKeySavePacket(newKeyBindings, blockPos, false));
+        PacketChannel.server().sendPacket(new TypewriterKeySavePacket(newKeyBindings, blockPos, false));
     }
 
     public enum Mode {

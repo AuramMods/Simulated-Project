@@ -17,6 +17,8 @@
     "diagram.LightTextureMixin",
     "diagram.VanillaSubLevelRenderDispatcherMixin",
     "end_sea.LevelRendererMixin",
+    "end_sea.ProgramMixin",
+    "end_sea.ShaderInstanceMixin",
     "end_sea.VanillaSubLevelRenderDispatcherMixin",
     "handle.ExtendoGripRenderHandlerMixin",
     "handle.HumanoidModelMixin",
@@ -41,11 +43,11 @@
     "quiet_use.MultiPlayerGameModeMixin",
     "rope.ClientSubLevelContainerMixin",
     "rope.LevelRendererMixin",
-    "search_alias.SessionSearchTreesMixin",
+    "search_alias.MinecraftSearchMixin",
     "sounds.SoundEngineMixin",
     "sounds.SoundManagerMixin",
     "throttle_lever.GameRendererMixin",
-    "tooltip_flag.SessionSearchTreesMixin",
+
     "world_presets.CreateWorldScreenMixin",
     "world_presets.WorldTabMixin"
   ],
@@ -89,7 +91,7 @@
     "sable_hooks.SableCommonEventsMixin",
     "schematicannon_fix.SchematicPrinterMixin",
     "spring_item_bounce.EntityMixin",
-    "tooltip_flag.TooltipFlagDefaultMixin",
+
     "torsion_spring.ComparatorBlockMixin",
     "torsion_spring.MechanicalBearingBlockEntityMixin",
     "world_presets.PrimaryLevelDataMixin"

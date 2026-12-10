@@ -2,7 +2,6 @@ package dev.simulated_team.simulated.content.particle;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.*;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -59,24 +58,6 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
 
     @Override
     public void render(final VertexConsumer buffer, final Camera renderInfo, final float partialTicks) {
-        final Quaternionf quaternionf = new Quaternionf();
-        this.getFacingCameraMode().setRotation(quaternionf, renderInfo, partialTicks);
-        if (this.roll != 0.0F) {
-            quaternionf.rotateZ(Mth.lerp(partialTicks, this.oRoll, this.roll));
-        }
-        final Vector3f v = new Vector3f(1,1,1);
-        float t = (Minecraft.getInstance().level.getGameTime()%1000)+partialTicks;
-        t*=0.2;
-
-        final Vector3f v2 = new Vector3f();
-
-
-        //quaternionf.rotateZ((float)(Math.PI/2.0)+t);
-
-
-        //quaternionf.set(1,1,-1,1);
-        //quaternionf.set(new Quaternionf().slerp(quaternionf,partialTicks));
-
         final Vec3 vec3 = renderInfo.getPosition();
         final float x = (float)(this.x - vec3.x());
         final float y = (float)(this.y - vec3.y());
@@ -90,11 +71,23 @@ public class MagnetFieldParticle2 extends SimpleAnimatedParticle {
         final float offsetY = (float)Mth.lerp(partialTicks,-this.yo,this.yd)*0.5f;
         final float offsetZ = (float)Mth.lerp(partialTicks,-this.zo,this.zd)*0.5f;
 
-        quaternionf.identity();
-        quaternionf.lookAlong(new Vector3f(dirX,dirY,dirZ),new Vector3f(x,y,z)).conjugate();
-        quaternionf.rotateX((float)(Math.PI/2.0));
+        final Quaternionf rotation = new Quaternionf()
+                .lookAlong(new Vector3f(dirX, dirY, dirZ), new Vector3f(x, y, z)).conjugate()
+                .rotateX(Mth.HALF_PI);
+        final Vector3f center = new Vector3f(x + offsetX, y + offsetY, z + offsetZ);
+        final float size = this.getQuadSize(partialTicks);
+        final int light = this.getLightColor(partialTicks);
+        this.emitCorner(buffer, rotation, center, size, -1, -1, this.getU1(), this.getV1(), light);
+        this.emitCorner(buffer, rotation, center, size, -1, 1, this.getU1(), this.getV0(), light);
+        this.emitCorner(buffer, rotation, center, size, 1, 1, this.getU0(), this.getV0(), light);
+        this.emitCorner(buffer, rotation, center, size, 1, -1, this.getU0(), this.getV1(), light);
+    }
 
-        this.renderRotatedQuad(buffer, quaternionf, x+offsetX, y+offsetY, z+offsetZ, partialTicks);
+    private void emitCorner(final VertexConsumer buffer, final Quaternionf rotation, final Vector3f center,
+                            final float size, final float x, final float y, final float u, final float v, final int light) {
+        final Vector3f position = new Vector3f(x * size, y * size, 0).rotate(rotation).add(center);
+        buffer.vertex(position.x, position.y, position.z).uv(u, v)
+                .color(this.rCol, this.gCol, this.bCol, this.alpha).uv2(light).endVertex();
     }
 
     @Override

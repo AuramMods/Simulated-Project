@@ -15,7 +15,7 @@ import dev.simulated_team.simulated.mixin_interface.PlayerLaunchedPlungerExtensi
 import dev.simulated_team.simulated.network.packets.PlungerLauncherShootPacket;
 import dev.simulated_team.simulated.service.SimConfigService;
 import dev.simulated_team.simulated.service.SimEntityService;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
@@ -36,7 +36,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -104,12 +103,12 @@ public class PlungerLauncherItem extends Item implements CustomArmPoseItem {
 
             player.awardStat(Stats.ITEM_USED.get(heldStack.getItem()));
             // send shoot packet
-            VeilPacketManager.player((ServerPlayer) player).sendPacket(new PlungerLauncherShootPacket(interactionHand));
+            PacketChannel.player((ServerPlayer) player).sendPacket(new PlungerLauncherShootPacket(interactionHand));
             // todo: send to all tracking players for playing (to be implemented) external animation
-//            VeilPacketManager.tracking(player).sendPacket(new PlungerLauncherShootPacket(interactionHand));
+//            PacketChannel.tracking(player).sendPacket(new PlungerLauncherShootPacket(interactionHand));
 
             if (!BacktankUtil.canAbsorbDamage(player, maxUses()))
-                heldStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                heldStack.hurtAndBreak(1, player, holder -> holder.broadcastBreakEvent(interactionHand));
         } else {
             SimulatedClient.PLUNGER_LAUNCHER_RENDER_HANDLER.dontAnimateItem(interactionHand);
         }
@@ -146,7 +145,7 @@ public class PlungerLauncherItem extends Item implements CustomArmPoseItem {
                 barrelPos,
                 ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE,
-                CollisionContext.empty()
+                null
         )).getLocation();
         barrelPos = Sable.HELPER.projectOutOfSubLevel(level, barrelPos);
 

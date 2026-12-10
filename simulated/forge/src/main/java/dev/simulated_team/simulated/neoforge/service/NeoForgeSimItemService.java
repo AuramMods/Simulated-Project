@@ -1,23 +1,20 @@
 package dev.simulated_team.simulated.neoforge.service;
 
-import com.simibubi.create.api.data.datamaps.BlazeBurnerFuel;
-import com.simibubi.create.api.registry.CreateDataMaps;
+import com.simibubi.create.AllTags;
 import dev.simulated_team.simulated.service.SimItemService;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraftforge.common.ForgeHooks;
 
 public class NeoForgeSimItemService implements SimItemService {
-
-    public int getBurnTime(final ItemStack stack) {
-        return stack.getBurnTime(RecipeType.SMELTING);
+    @Override
+    public int getBurnTime(ItemStack stack) {
+        return ForgeHooks.getBurnTime(stack, RecipeType.SMELTING);
     }
 
     @Override
-    public int getSuperheatedBurnTime(final ItemStack stack) {
-        final BlazeBurnerFuel fuel = stack.getItem().builtInRegistryHolder().getData(CreateDataMaps.SUPERHEATED_BLAZE_BURNER_FUELS);
-        if(fuel != null) {
-            return fuel.burnTime();
-        }
-        return 0;
+    public int getSuperheatedBurnTime(ItemStack stack) {
+        // Use Create 6.0.8's special-fuel tag and burn time.
+        return AllTags.AllItemTags.BLAZE_BURNER_FUEL_SPECIAL.matches(stack) ? 3200 : 0;
     }
 }

@@ -58,12 +58,12 @@ public class NewPonderTooltipManager {
 
 	public static void save() {
 		final DataResult<JsonElement> result = CODEC.encode(WATCHED_PONDER_SCENES, JsonOps.INSTANCE, new JsonArray());
-		if(result.isError()) {
+		if(result.error().isPresent()) {
 			return;
 		}
 
 		try {
-			final String data = result.getOrThrow().toString();
+			final String data = result.getOrThrow(false, ignored -> {}).toString();
 			Files.writeString(filePath(), data, StandardCharsets.UTF_8);
 		} catch (final IOException ignored) {
 
@@ -75,7 +75,7 @@ public class NewPonderTooltipManager {
 
 		final DataResult<Set<ResourceLocation>> result = CODEC.parse(JsonOps.INSTANCE, getOrCreateFile());
 		WATCHED_PONDER_SCENES = new HashSet<>();
-		result.ifSuccess((set) -> WATCHED_PONDER_SCENES.addAll(set));
+		result.result().ifPresent(WATCHED_PONDER_SCENES::addAll);
 	}
 
 	private static @NotNull JsonElement getOrCreateFile() {

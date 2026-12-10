@@ -11,6 +11,7 @@ import net.createmod.catnip.gui.element.ScreenElement;
 import net.createmod.catnip.gui.widget.AbstractSimiWidget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import dev.simulated_team.simulated.registrate.simulated_tab.SimGuiSprites;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.DyeColor;
@@ -125,6 +126,6 @@ public class KeyWidget extends AbstractSimiWidget {
 
     private void renderBackground(@NotNull final GuiGraphics pGuiGraphics, final int x, final int y, final int w, final int h) {
         final SimGUITextures bg = SimGUITextures.LINKED_TYPEWRITER_TOOLTIP_BACKGROUND;
-        pGuiGraphics.blitSprite(bg.location, x, y, 0, w, h);
+        pGuiGraphics.blit(x, y, 0, w, h, SimGuiSprites.INSTANCE.sprite(bg.location));
     }
 }

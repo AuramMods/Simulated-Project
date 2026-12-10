@@ -38,8 +38,12 @@ public final class StackDataKey<T> {
     }
 
     public void set(ItemStack stack, T value) {
+        set(stack.getOrCreateTag(), value);
+    }
+
+    public void set(CompoundTag data, T value) {
         Tag encoded = codec.get().encodeStart(NbtOps.INSTANCE, value).getOrThrow(false, message -> {});
-        stack.getOrCreateTag().put(key, encoded);
+        data.put(key, encoded);
     }
 
     public void remove(ItemStack stack) {

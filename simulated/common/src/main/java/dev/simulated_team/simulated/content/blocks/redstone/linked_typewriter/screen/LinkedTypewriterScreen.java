@@ -19,7 +19,7 @@ import dev.simulated_team.simulated.index.SimIcons;
 import dev.simulated_team.simulated.network.packets.linked_typewriter.TypewriterDisconnectUser;
 import dev.simulated_team.simulated.network.packets.linked_typewriter.TypewriterKeySavePacket;
 import dev.simulated_team.simulated.util.SimColors;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.createmod.catnip.gui.element.GuiGameElement;
 import net.createmod.catnip.gui.element.ScreenElement;
 import net.minecraft.client.Minecraft;
@@ -124,13 +124,12 @@ public class LinkedTypewriterScreen extends AbstractSimiContainerScreen<LinkedTy
 
     @Override
     protected void rebuildWidgets() {
-        this.clearFocus();
+        this.setFocused(null);
 
         this.rescaleWindow();
         this.keyEditorScreen.resetPositions();
         this.modifier.resetXYPositions();
 
-        this.setInitialFocus();
     }
 
     private void rebuildExtraAreas() {
@@ -209,7 +208,7 @@ public class LinkedTypewriterScreen extends AbstractSimiContainerScreen<LinkedTy
         LinkedTypewriterInteractionHandler.setMode(LinkedTypewriterInteractionHandler.Mode.IDLE);
         LinkedTypewriterInteractionHandler.associateTypewriter(null);
 
-        VeilPacketManager.server().sendPacket(new TypewriterDisconnectUser(this.clientBe.getBlockPos()));
+        PacketChannel.server().sendPacket(new TypewriterDisconnectUser(this.clientBe.getBlockPos()));
         super.onClose();
     }
 
@@ -219,16 +218,16 @@ public class LinkedTypewriterScreen extends AbstractSimiContainerScreen<LinkedTy
         }
 
         // save keys!
-        VeilPacketManager.server().sendPacket(new TypewriterKeySavePacket(this.newEntries, this.clientBe.getBlockPos(), clearServer));
+        PacketChannel.server().sendPacket(new TypewriterKeySavePacket(this.newEntries, this.clientBe.getBlockPos(), clearServer));
     }
 
     @Override
-    public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollX, final double scrollY) {
+    public boolean mouseScrolled(final double mouseX, final double mouseY, final double scrollY) {
         if (this.keyEditorScreen.active && !this.modifier.modifying) {
             this.keyEditorScreen.shiftEntries(scrollY > 0);
         }
 
-        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        return super.mouseScrolled(mouseX, mouseY, scrollY);
     }
 
     @Override

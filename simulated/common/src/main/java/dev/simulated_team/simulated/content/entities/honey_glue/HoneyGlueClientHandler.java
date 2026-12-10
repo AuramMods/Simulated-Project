@@ -18,15 +18,13 @@ import dev.simulated_team.simulated.service.SimConfigService;
 import dev.simulated_team.simulated.util.SimColors;
 import dev.simulated_team.simulated.util.SimDistUtil;
 import dev.simulated_team.simulated.util.click_interactions.InteractCallback;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.createmod.catnip.data.Pair;
 import net.createmod.catnip.outliner.Outliner;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -35,11 +33,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
@@ -68,7 +66,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
             if (!this.checkBBValidity(player, honeyGlueStack, pos, false)) {
                 return false;
             }
-            VeilPacketManager.server().sendPacket(new HoneyGlueSpawnPacket(this.selectedPos, pos));
+            PacketChannel.server().sendPacket(new HoneyGlueSpawnPacket(this.selectedPos, pos));
             SimSoundEvents.HONEY_ADDED.playAt(player.level(), pos, 0.5F, 0.95F, false);
             player.level().playSound(player, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.75f, 1);
             this.selectedPos = null;
@@ -116,7 +114,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
             }
 
             if (this.hoveredGlue != null) {
-                VeilPacketManager.server().sendPacket(new HoneyGlueChangeBoundsPacket(new AABB(0, 0, 0, 0, 0, 0), this.hoveredGlue.getUUID()));
+                PacketChannel.server().sendPacket(new HoneyGlueChangeBoundsPacket(new AABB(0, 0, 0, 0, 0, 0), this.hoveredGlue.getUUID()));
                 this.clearAndSwing(player);
                 return new Result(true);
             }
@@ -155,7 +153,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
 
             if (pair.getFirst()) {
                 this.hoveredGlue.setBounds(newBounds);
-                VeilPacketManager.server().sendPacket(new HoneyGlueChangeBoundsPacket(newBounds, this.hoveredGlue.getUUID()));
+                PacketChannel.server().sendPacket(new HoneyGlueChangeBoundsPacket(newBounds, this.hoveredGlue.getUUID()));
             } else {
                 SimLang.text(pair.getSecond() + getDimensionalText(bb))
                         .color(SimColors.NUH_UH_RED)
@@ -196,7 +194,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
                 return;
             }
 
-            Outliner.getInstance().showAABB("HoneyGlue", AABB.encapsulatingFullBlocks(bhr.getBlockPos(), this.selectedPos))
+            Outliner.getInstance().showAABB("HoneyGlue", AABB.of(BoundingBox.fromCorners(bhr.getBlockPos(), this.selectedPos)))
                     .colored(color)
                     .withFaceTexture(SimSpecialTextures.HONEY_GLUE)
                     .disableLineNormals()
@@ -207,7 +205,7 @@ public class HoneyGlueClientHandler implements InteractCallback {
     public void updateHovered() {
         final Player player = SimDistUtil.getClientPlayer();
         final Vec3 baseOrigin = player.getEyePosition();
-        final Vec3 baseTarget = RaycastHelper.getTraceTarget(player, player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE) * 5, baseOrigin);
+        final Vec3 baseTarget = RaycastHelper.getTraceTarget(player, player.getBlockReach() * 5, baseOrigin);
 
         HoneyGlueEntity closestGlue = null;
         double distance = Double.MAX_VALUE;
@@ -275,15 +273,14 @@ public class HoneyGlueClientHandler implements InteractCallback {
         if (this.currentState == State.BINDING) {
             String key = "super_glue.click_to_confirm";
 
-            final DataComponentMap components = honeyGlueStack.getComponents();
-            final AABB bb = AABB.encapsulatingFullBlocks(this.selectedPos, hoveredPos);
+            final AABB bb = AABB.of(BoundingBox.fromCorners(this.selectedPos, hoveredPos));
             boolean showDimensions = true;
 
             if (HoneyGlueMaxSizing.checkBBMax(bb)) {
                 key = "super_glue.too_far";
                 color = SimColors.DISCARDABLE_ORANGE;
             } else {
-                if (!components.has(DataComponents.MAX_DAMAGE)) {
+                if (honeyGlueStack.getMaxDamage() <= 0) {
                     key = "super_glue.not_enough";
                     showDimensions = false;
                     color = SimColors.DISCARDABLE_ORANGE;
@@ -312,10 +309,10 @@ public class HoneyGlueClientHandler implements InteractCallback {
 
         final ClipContext clipContext = new ClipContext(
                 player.getEyePosition(),
-                player.getEyePosition().add(player.getViewVector(SimDistUtil.getPartialTick()).scale(player.getAttributeValue(Attributes.BLOCK_INTERACTION_RANGE))),
+                player.getEyePosition().add(player.getViewVector(SimDistUtil.getPartialTick()).scale(player.getBlockReach())),
                 ClipContext.Block.COLLIDER,
                 ClipContext.Fluid.NONE,
-                CollisionContext.empty()
+                null
         );
 
         return level.clip(clipContext);
@@ -364,8 +361,8 @@ public class HoneyGlueClientHandler implements InteractCallback {
 
     @Nullable
     public InteractionHand getHoneyGlueHand(final Player player) {
-        return player.getItemInHand(InteractionHand.MAIN_HAND).is(SimItems.HONEY_GLUE) ? InteractionHand.MAIN_HAND :
-                player.getItemInHand(InteractionHand.OFF_HAND).is(SimItems.HONEY_GLUE) ? InteractionHand.OFF_HAND :
+        return player.getItemInHand(InteractionHand.MAIN_HAND).is(SimItems.HONEY_GLUE.get()) ? InteractionHand.MAIN_HAND :
+                player.getItemInHand(InteractionHand.OFF_HAND).is(SimItems.HONEY_GLUE.get()) ? InteractionHand.OFF_HAND :
                         null;
     }
 

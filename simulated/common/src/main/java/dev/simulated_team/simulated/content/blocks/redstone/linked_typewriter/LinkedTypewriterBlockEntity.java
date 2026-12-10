@@ -14,8 +14,6 @@ import dev.simulated_team.simulated.mixin_interface.PlayerTypewriterExtension;
 import dev.simulated_team.simulated.service.SimPlatformService;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -81,7 +79,7 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
     }
 
     public static boolean playerInRange(final Player player, final Level world, final BlockPos pos) {
-        final double range = player.getAttribute(Attributes.BLOCK_INTERACTION_RANGE).getValue();
+        final double range = player.getBlockReach();
 
         // Make sure we take into account sub-levels! We are a sable addon after all!
         return Sable.HELPER.distanceSquaredWithSubLevels(world, player.getEyePosition(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) < range * range;
@@ -127,13 +125,30 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
         return false;
     }
 
+    @Nullable
+    private Component customName;
+
+    @Nullable
+    public Component getCustomName() {
+        return this.customName;
+    }
+
+    public void setCustomName(final Component name) {
+        this.customName = name;
+        this.setChanged();
+    }
+
+    private Component controlName() {
+        return this.customName == null ? SimLang.translate("linked_typewriter.title").component() : this.customName;
+    }
+
     public void sendConnectMessage(final Player player) {
-        final Component customName = this.components().getOrDefault(DataComponents.CUSTOM_NAME, SimLang.translate("linked_typewriter.title").component());
+        final Component customName = this.controlName();
         player.displayClientMessage(SimLang.translate("linked_typewriter.start_controlling", customName.getString()).component(), true);
     }
 
     public void sendDisconnectMessage(final Player player) {
-        final Component customName = this.components().getOrDefault(DataComponents.CUSTOM_NAME, SimLang.translate("linked_typewriter.title").component());
+        final Component customName = this.controlName();
         player.displayClientMessage(SimLang.translate("linked_typewriter.stop_controlling", customName.getString()).component(), true);
     }
 
@@ -231,11 +246,14 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final CompoundTag tag, final boolean clientPacket) {
+        super.write(tag, clientPacket);
 
+        if (this.customName != null) {
+            tag.putString("CustomName", Component.Serializer.toJson(this.customName));
+        }
         tag.putString("typedEntry", this.typedEntry);
-        tag.put("Keys", this.entryMap.saveKeys(registries));
+        tag.put("Keys", this.entryMap.saveKeys());
 
         if (this.currentUser != null) {
             tag.putUUID("CurrentUser", this.currentUser);
@@ -243,11 +261,12 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final CompoundTag tag, final boolean clientPacket) {
+        super.read(tag, clientPacket);
 
+        this.customName = tag.contains("CustomName") ? Component.Serializer.fromJson(tag.getString("CustomName")) : null;
         this.typedEntry = tag.getString("typedEntry");
-        this.entryMap = LinkedTypewriterEntries.readKeys(registries, tag.getList("Keys", 10), this.getBlockPos());
+        this.entryMap = LinkedTypewriterEntries.readKeys(tag.getList("Keys", 10), this.getBlockPos());
         if (tag.contains("CurrentUser")) {
             this.currentUser = tag.getUUID("CurrentUser");
         } else {
@@ -293,17 +312,17 @@ public class LinkedTypewriterBlockEntity extends SmartBlockEntity implements Men
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Direction side) {
-        tag.put("Keys", this.entryMap.saveKeys(registries));
+    public boolean writeToClipboard(final CompoundTag tag, final Direction side) {
+        tag.put("Keys", this.entryMap.saveKeys());
         return true;
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider registries, final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
+    public boolean readFromClipboard(final CompoundTag tag, final Player player, final Direction side, final boolean simulate) {
         if (simulate) {
             return true;
         }
-        this.entryMap = LinkedTypewriterEntries.readKeys(registries, tag.getList("Keys", 10), this.getBlockPos());
+        this.entryMap = LinkedTypewriterEntries.readKeys(tag.getList("Keys", 10), this.getBlockPos());
         return true;
     }
 

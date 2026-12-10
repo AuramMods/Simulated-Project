@@ -2,28 +2,28 @@ package dev.simulated_team.simulated.network.packets.physics_assembler;
 
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.physics_assembler.PhysicsAssemblerBlockEntity;
-import foundry.veil.api.network.handler.ClientPacketContext;
+import dev.simulated_team.simulated.network.ClientPacketContext;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
-public record PhysicsAssemblerFlickAndHoldLeverPacket(BlockPos pos, boolean flicked) implements CustomPacketPayload {
+public record PhysicsAssemblerFlickAndHoldLeverPacket(BlockPos pos, boolean flicked) implements SimPacket {
 
-    public static Type<PhysicsAssemblerFlickAndHoldLeverPacket> TYPE = new Type<>(Simulated.path("flick_assembler_lever"));
-    public static StreamCodec<ByteBuf, PhysicsAssemblerFlickAndHoldLeverPacket> CODEC = StreamCodec.composite(
-            BlockPos.STREAM_CODEC,
+    public static Type<PhysicsAssemblerFlickAndHoldLeverPacket> TYPE = new Type<>(Simulated.path("flick_assembler_lever"), PhysicsAssemblerFlickAndHoldLeverPacket.class);
+    public static PacketCodec<ByteBuf, PhysicsAssemblerFlickAndHoldLeverPacket> CODEC = PacketCodec.composite(
+            PacketBufferCodecs.BLOCK_POS,
             PhysicsAssemblerFlickAndHoldLeverPacket::pos,
-            ByteBufCodecs.BOOL,
+            PacketBufferCodecs.BOOL,
             PhysicsAssemblerFlickAndHoldLeverPacket::flicked,
             PhysicsAssemblerFlickAndHoldLeverPacket::new
     );
 
     @Override
-    public @NotNull Type<? extends CustomPacketPayload> type() {
+    public @NotNull Type<? extends SimPacket> type() {
         return TYPE;
     }
 

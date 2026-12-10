@@ -24,29 +24,25 @@ import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.index.SimTags;
 import dev.simulated_team.simulated.index.SimWorldPresets;
 import dev.simulated_team.simulated.mixin_interface.PrimaryLevelDataExtension;
-import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraftforge.event.ItemAttributeModifierEvent;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
 
 public class SimulatedCommonEvents {
     /**
@@ -118,7 +114,7 @@ public class SimulatedCommonEvents {
     }
 
     public static @Nullable InteractionResult rightClickBlock(final Level level, final BlockPos pos, final Player player, final ItemStack useStack) {
-        if (level.getBlockState(pos).is(SimBlocks.SPRING) && useStack.is(SimTags.Items.SPRING_ADJUSTER)) {
+        if (level.getBlockState(pos).is(SimBlocks.SPRING.get()) && useStack.is(SimTags.Items.SPRING_ADJUSTER)) {
             if (SpringBlock.tryAdjustSpring(level, pos, player)) {
                 return InteractionResult.SUCCESS;
             } else {
@@ -147,28 +143,23 @@ public class SimulatedCommonEvents {
         SableEventPlatform.INSTANCE.onSubLevelContainerReady(SimulatedCommonEvents::onContainerReady);
     }
 
-    public static void modifyDefaultComponents(final BiConsumer<ItemLike, Consumer<DataComponentPatch.Builder>> modify) {
-        final ResourceLocation basePunchStrengthId = Simulated.path("base_punch_strength");
-        final ResourceLocation basePunchCooldownId = Simulated.path("base_punch_cooldown");
+    private static final UUID PUNCH_STRENGTH_ID = UUID.nameUUIDFromBytes(
+            Simulated.path("base_punch_strength").toString().getBytes(StandardCharsets.UTF_8));
+    private static final UUID PUNCH_COOLDOWN_ID = UUID.nameUUIDFromBytes(
+            Simulated.path("base_punch_cooldown").toString().getBytes(StandardCharsets.UTF_8));
 
-        modify.accept(AllItems.EXTENDO_GRIP, builder -> {
-            final AttributeModifier strengthModifier = new AttributeModifier(basePunchStrengthId, 10.0f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-            final AttributeModifier cooldownModifier = new AttributeModifier(basePunchCooldownId, 0.5f, AttributeModifier.Operation.ADD_VALUE);
-
-            builder.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
-                    .add(SableAttributes.PUNCH_STRENGTH, strengthModifier, EquipmentSlotGroup.MAINHAND)
-                    .add(SableAttributes.PUNCH_COOLDOWN, cooldownModifier, EquipmentSlotGroup.MAINHAND)
-                    .build());
-        });
-
-        modify.accept(AllItems.CARDBOARD_SWORD, builder -> {
-            final AttributeModifier attributeModifier = new AttributeModifier(basePunchStrengthId, 2.0f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-
-            builder.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder()
-                    .add(SableAttributes.PUNCH_STRENGTH, attributeModifier, EquipmentSlotGroup.MAINHAND)
-                    .build());
-        });
-
-        SimulatedRegistrate.onAddDefaultComponents(modify);
+    public static void modifyItemAttributes(ItemAttributeModifierEvent event) {
+        if (event.getSlotType() != EquipmentSlot.MAINHAND) {
+            return;
+        }
+        if (AllItems.EXTENDO_GRIP.isIn(event.getItemStack())) {
+            event.addModifier(SableAttributes.PUNCH_STRENGTH, new AttributeModifier(PUNCH_STRENGTH_ID,
+                    "Simulated extendo grip strength", 10.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
+            event.addModifier(SableAttributes.PUNCH_COOLDOWN, new AttributeModifier(PUNCH_COOLDOWN_ID,
+                    "Simulated extendo grip cooldown", 0.5, AttributeModifier.Operation.ADDITION));
+        } else if (AllItems.CARDBOARD_SWORD.isIn(event.getItemStack())) {
+            event.addModifier(SableAttributes.PUNCH_STRENGTH, new AttributeModifier(PUNCH_STRENGTH_ID,
+                    "Simulated cardboard sword strength", 2.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
+        }
     }
 }

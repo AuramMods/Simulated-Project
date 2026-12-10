@@ -1,5 +1,6 @@
 package dev.simulated_team.simulated.content.physics_staff;
 
+import dev.engine_room.flywheel.lib.util.ShadersModHelper;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -13,9 +14,7 @@ import dev.simulated_team.simulated.index.SimPartialModels;
 import dev.simulated_team.simulated.index.SimRenderTypes;
 import dev.simulated_team.simulated.util.SimDistUtil;
 import dev.simulated_team.simulated.util.SimMathUtils;
-import foundry.veil.Veil;
 import net.createmod.catnip.animation.AnimationTickHolder;
-import net.irisshaders.iris.Iris;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
@@ -42,7 +41,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
         final Vector3d focusPoint = new Vector3d(PhysicsStaffItemRenderer.focusPos);
         final Quaternionf orientation = camera.rotation();
 
-        final boolean shadersActive = Veil.IRIS && Iris.isPackInUseQuick();
+        final boolean shadersActive = ShadersModHelper.isShaderPackInUse();
         if (!shadersActive) {
             orientation.transformInverse(focusPoint);
         }
@@ -101,7 +100,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
         final float tiltAmount = Mth.lerp(partialTicks, clientHandler.previousTilt, clientHandler.tilt);
         final Quaternionf utilQuat = new Quaternionf();
 
-        final boolean shadersActive = Veil.IRIS && Iris.isPackInUseQuick();
+        final boolean shadersActive = ShadersModHelper.isShaderPackInUse();
 
         if (context.firstPerson()) {
             if (clientHandler.getDragSession() != null) {
@@ -154,7 +153,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
             m.m30(0).m31(0).m32(0);
             m.invert();
             m.rotate(clientHandler.lastCubeOrientation);
-            ms.mulPose(m);
+            ms.mulPoseMatrix(m);
         }
 
         cubeScale = Mth.lerp(cubeScale, -0.05f, 1f);
@@ -175,7 +174,7 @@ public class PhysicsStaffItemRenderer extends CustomRenderedItemModelRenderer {
         renderer.render(SimPartialModels.PHYSICS_STAFF_OUTER_CUBE.get(), SimRenderTypes.itemGlowingTranslucent(shadersActive), LightTexture.FULL_BRIGHT);
 
         // Iris doesn't allow individual render types to be ended, so all batches must be ended for the translucent parts to draw correctly
-        if (Veil.IRIS && !shadersActive) {
+        if (ShadersModHelper.IS_IRIS_LOADED && !shadersActive) {
             Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
         }
     }

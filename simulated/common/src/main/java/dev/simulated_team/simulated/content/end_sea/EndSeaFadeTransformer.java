@@ -1,49 +1,50 @@
 package dev.simulated_team.simulated.content.end_sea;
 
-import foundry.veil.api.client.render.shader.processor.ShaderPreProcessor;
-import io.github.ocelot.glslprocessor.api.GlslInjectionPoint;
-import io.github.ocelot.glslprocessor.api.GlslParser;
-import io.github.ocelot.glslprocessor.api.GlslSyntaxException;
-import io.github.ocelot.glslprocessor.api.node.GlslNode;
-import io.github.ocelot.glslprocessor.api.node.GlslTree;
-import net.minecraft.client.renderer.RenderType;
+import java.util.Set;
+import java.util.regex.Pattern;
 
-import java.util.List;
-
-public class EndSeaFadeTransformer implements ShaderPreProcessor {
-
-    @Override
-    public void modify(final Context ctx, final GlslTree tree) throws GlslSyntaxException {
-        if (ctx instanceof final MinecraftContext minecraftContext) {
-            final List<RenderType> renderTypes = RenderType.chunkBufferLayers();
-
-            boolean anyMatches = false;
-
-            for (final RenderType renderType : renderTypes) {
-                if (ctx.isVertex() && minecraftContext.shaderInstance().equals("rendertype_%s".formatted(renderType.name))) {
-                    anyMatches = true;
+public final class EndSeaFadeTransformer {
+    private static final Set<String> CHUNK_SHADERS = Set.of(
+            "rendertype_solid", "rendertype_cutout", "rendertype_cutout_mipped",
+            "rendertype_translucent", "rendertype_tripwire");
+    private static final Pattern MAIN = Pattern.compile("\\bvoid\\s+main\\s*\\(\\s*\\)\\s*\\{");
+    private static final String UNIFORMS = """
+            uniform float EndSeaCameraY;
+            uniform vec3 SimulatedEndSeaUp;
+            """;
+    private static final String FADE = """
+                if (EndSeaCameraY != 0.0) {
+                    float depth = -dot((ModelViewMat * vec4(pos, 0.0)).xyz, SimulatedEndSeaUp) - EndSeaCameraY;
+                    vertexColor.rgb = mix(vertexColor.rgb, vec3(0.172, 0.156, 0.218), clamp(depth / 30.0, 0.0, 1.0));
                 }
-            }
+            """;
 
-            if (!anyMatches) {
-                return;
-            }
-        } else {
-            return;
+    private EndSeaFadeTransformer() {}
+
+    public static String apply(final String shaderName, final String source) {
+        if (!CHUNK_SHADERS.contains(shaderName) || !source.contains("vec3 pos = Position + ChunkOffset")
+                || !source.contains("vertexColor =")) {
+            return source;
         }
 
-        tree.getBody().add(GlslInjectionPoint.BEFORE_MAIN, GlslParser.parseExpression("uniform float EndSeaCameraY;"));
-
-        // Add NormalMat if we're lacking it
-        if (tree.field("NormalMat").isEmpty()) {
-            tree.getBody().add(GlslInjectionPoint.BEFORE_MAIN, GlslParser.parseExpression("uniform mat3 NormalMat;"));
+        final var main = MAIN.matcher(source);
+        if (!main.find()) {
+            return source;
         }
-
-        final List<GlslNode> body = tree.mainFunction().orElseThrow().getBody();
-        body.add(GlslParser.parseExpression("""
-                    if (EndSeaCameraY != 0.0) {
-                        vertexColor.rgb = mix(vertexColor.rgb, vec3(0.086, 0.078, 0.109) * 2.0, clamp((-(inverse(NormalMat) * (ModelViewMat * vec4(pos, 0.0)).rgb).y - EndSeaCameraY) / 30.0, 0.0, 1.0));
-                    }
-                """));
+        int depth = 1;
+        int index = main.end();
+        for (; index < source.length(); index++) {
+            final char character = source.charAt(index);
+            if (character == '{') {
+                depth++;
+            } else if (character == '}' && --depth == 0) {
+                break;
+            }
+        }
+        if (depth != 0) {
+            return source;
+        }
+        return source.substring(0, main.start()) + UNIFORMS + source.substring(main.start(), index)
+                + FADE + source.substring(index);
     }
 }

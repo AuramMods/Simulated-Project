@@ -2,27 +2,26 @@ package dev.simulated_team.simulated.network.packets;
 
 import com.simibubi.create.content.kinetics.chainConveyor.ServerChainConveyorHandler;
 import dev.simulated_team.simulated.Simulated;
-import foundry.veil.api.network.handler.ServerPacketContext;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.simulated_team.simulated.network.ServerPacketContext;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.UUID;
 
-public record RopeRidingPacket(UUID uuid, boolean stop) implements CustomPacketPayload {
-    public static Type<RopeRidingPacket> TYPE = new Type<>(Simulated.path("ride_rope"));
+public record RopeRidingPacket(UUID uuid, boolean stop) implements SimPacket {
+    public static Type<RopeRidingPacket> TYPE = new Type<>(Simulated.path("ride_rope"), RopeRidingPacket.class);
 
-    public static StreamCodec<RegistryFriendlyByteBuf, RopeRidingPacket> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, RopeRidingPacket::uuid,
-            ByteBufCodecs.BOOL, RopeRidingPacket::stop,
+    public static PacketCodec<FriendlyByteBuf, RopeRidingPacket> CODEC = PacketCodec.composite(
+            PacketBufferCodecs.UUID, RopeRidingPacket::uuid,
+            PacketBufferCodecs.BOOL, RopeRidingPacket::stop,
             RopeRidingPacket::new
     );
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<? extends SimPacket> type() {
         return TYPE;
     }
 

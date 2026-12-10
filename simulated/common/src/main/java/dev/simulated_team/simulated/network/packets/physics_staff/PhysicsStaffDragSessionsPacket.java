@@ -1,16 +1,15 @@
 package dev.simulated_team.simulated.network.packets.physics_staff;
 
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.SimulatedClient;
 import dev.simulated_team.simulated.util.SimCodecUtil;
-import foundry.veil.api.network.handler.PacketContext;
-import net.createmod.catnip.codecs.stream.CatnipStreamCodecBuilders;
+import dev.simulated_team.simulated.network.ClientPacketContext;
 import net.createmod.catnip.data.Pair;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3d;
@@ -18,21 +17,24 @@ import org.joml.Vector3d;
 import java.util.List;
 import java.util.UUID;
 
-public record PhysicsStaffDragSessionsPacket(ResourceKey<Level> dimension, List<Pair<UUID, Vector3d>> sessions) implements CustomPacketPayload {
-    public static Type<PhysicsStaffDragSessionsPacket> TYPE = new Type<>(Simulated.path("physics_staff_drag_sessions"));
+public record PhysicsStaffDragSessionsPacket(ResourceKey<Level> dimension, List<Pair<UUID, Vector3d>> sessions) implements SimPacket {
+    public static Type<PhysicsStaffDragSessionsPacket> TYPE = new Type<>(Simulated.path("physics_staff_drag_sessions"), PhysicsStaffDragSessionsPacket.class);
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, PhysicsStaffDragSessionsPacket> CODEC = StreamCodec.composite(
-            ResourceKey.streamCodec(Registries.DIMENSION), i -> i.dimension,
-            CatnipStreamCodecBuilders.list(Pair.streamCodec(UUIDUtil.STREAM_CODEC, SimCodecUtil.STREAM_VECTOR3D)), i -> i.sessions,
+    public static final PacketCodec<FriendlyByteBuf, PhysicsStaffDragSessionsPacket> CODEC = PacketCodec.composite(
+            PacketBufferCodecs.resourceKey(Registries.DIMENSION), i -> i.dimension,
+            PacketCodec.composite(
+                    PacketBufferCodecs.UUID, Pair<UUID, Vector3d>::getFirst,
+                    SimCodecUtil.STREAM_VECTOR3D, Pair<UUID, Vector3d>::getSecond,
+                    Pair::of).apply(PacketBufferCodecs.list()), i -> i.sessions,
             PhysicsStaffDragSessionsPacket::new
     );
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<? extends SimPacket> type() {
         return TYPE;
     }
 
-    public void handle(final PacketContext context) {
+    public void handle(final ClientPacketContext context) {
         SimulatedClient.PHYSICS_STAFF_CLIENT_HANDLER.setServerDragSessions(this.dimension, this.sessions);
     }
 }

@@ -32,8 +32,8 @@ public class PrimaryLevelDataMixin implements PrimaryLevelDataExtension {
 	@Inject(method = "parse", at = @At("RETURN"), remap = false)
 	private static <T> void simulated$parse(final Dynamic<T> dynamic, final LevelSettings levelSettings, final PrimaryLevelData.SpecialWorldProperty specialWorldProperty, final WorldOptions worldOptions, final Lifecycle lifecycle, final CallbackInfoReturnable<PrimaryLevelData> cir) {
 		final DataResult<String> string = dynamic.get(simulated$WORLD_PRESET_KEY).asString();
-		if(string.isSuccess()) {
-			((PrimaryLevelDataExtension) cir.getReturnValue()).setPreset(ResourceLocation.parse(string.getOrThrow()));
+		if(string.result().isPresent()) {
+			((PrimaryLevelDataExtension) cir.getReturnValue()).setPreset(ResourceLocation.parse(string.getOrThrow(false, ignored -> {})));
 		}
 	}
 

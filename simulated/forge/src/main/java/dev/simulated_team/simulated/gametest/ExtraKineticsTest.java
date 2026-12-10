@@ -13,20 +13,21 @@ import dev.simulated_team.simulated.content.blocks.torsion_spring.TorsionSpringB
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.*;
 import net.minecraft.world.level.block.LeverBlock;
-import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.GameTestHolder;
 import org.joml.Vector3d;
 
 import java.util.Objects;
 
 import static dev.simulated_team.simulated.gametest.SimulatedGameTestHelper.assertExtraKineticsSpeed;
 import static dev.simulated_team.simulated.gametest.SimulatedGameTestHelper.assertKineticsSpeed;
+import static dev.simulated_team.simulated.gametest.SimulatedGameTestHelper.getBlockEntity;
 
 @GameTestHolder(Simulated.MOD_ID)
 public class ExtraKineticsTest {
 
     @GameTest
     public static void analogTransmission(final GameTestHelper helper) {
-        final AnalogLeverBlockEntity leverBE = helper.getBlockEntity(new BlockPos(1, 2, 1));
+        final AnalogLeverBlockEntity leverBE = getBlockEntity(helper, new BlockPos(1, 2, 1), AnalogLeverBlockEntity.class);
         final GameTestSequence sequence = helper.startSequence();
         for (int i = 0; i < 16; i++) {
             sequence.thenExecuteAfter(1, () -> {
@@ -34,7 +35,7 @@ public class ExtraKineticsTest {
                     case 0 -> assertKineticsSpeed(helper, new BlockPos(1, 2, 2), 16);
                     case 15 -> assertKineticsSpeed(helper, new BlockPos(1, 2, 2), 0);
                     default ->
-                            SimulatedGameTestHelper.<AnalogTransmissionBlockEntity>assertKineticsSpeed(helper, new BlockPos(1, 2, 2), be -> 16 / be.getRotationModifier());
+                            assertKineticsSpeed(helper, new BlockPos(1, 2, 2), AnalogTransmissionBlockEntity.class, be -> 16 / be.getRotationModifier());
                 }
             }).thenExecuteAfter(1, () -> leverBE.changeState(false));
         }
@@ -43,7 +44,7 @@ public class ExtraKineticsTest {
 
     @GameTest
     public static void analogTransmissionReverse(final GameTestHelper helper) {
-        final AnalogLeverBlockEntity leverBE = helper.getBlockEntity(new BlockPos(1, 2, 1));
+        final AnalogLeverBlockEntity leverBE = getBlockEntity(helper, new BlockPos(1, 2, 1), AnalogLeverBlockEntity.class);
         final GameTestSequence sequence = helper.startSequence();
         for (int i = 0; i < 16; i++) {
             sequence.thenExecuteAfter(1, () -> {
@@ -51,7 +52,7 @@ public class ExtraKineticsTest {
                     case 0 -> assertExtraKineticsSpeed(helper, new BlockPos(1, 2, 2), 16, 16);
                     case 15 -> assertExtraKineticsSpeed(helper, new BlockPos(1, 2, 2), 16, 0);
                     default ->
-                            SimulatedGameTestHelper.<AnalogTransmissionBlockEntity>assertExtraKineticsSpeed(helper, new BlockPos(1, 2, 2), (be, ebe) -> 16, (be, ebe) -> 16 * be.getRotationModifier());
+                            assertExtraKineticsSpeed(helper, new BlockPos(1, 2, 2), AnalogTransmissionBlockEntity.class, 16, be -> 16 * be.getRotationModifier());
                 }
             }).thenExecuteAfter(1, () -> leverBE.changeState(false));
         }
@@ -88,9 +89,17 @@ public class ExtraKineticsTest {
     public static void torsionSpring(final GameTestHelper helper) {
         helper.startSequence()
                 .thenExecuteAfter(1, () -> assertKineticsSpeed(helper, new BlockPos(2, 2, 3), 32))
-                .thenExecuteAfter(15, () -> helper.<TorsionSpringBlockEntity>assertBlockEntityData(new BlockPos(2, 2, 3), be -> Math.abs(be.getAngle()) == 90, () -> "Expected 90 degrees, got %.0f".formatted(Math.abs(helper.<TorsionSpringBlockEntity>getBlockEntity(new BlockPos(2, 2, 3)).getAngle()))))
+                .thenExecuteAfter(15, () -> assertSpringAngle(helper, 90))
                 .thenExecuteAfter(1, () -> helper.setBlock(1, 2, 2, helper.getBlockState(new BlockPos(1, 2, 2)).setValue(LeverBlock.POWERED, true)))
-                .thenExecuteAfter(15, () -> helper.<TorsionSpringBlockEntity>assertBlockEntityData(new BlockPos(2, 2, 3), be -> be.getAngle() == 0, () -> "Expected 0 degrees, got %.0f".formatted(Math.abs(helper.<TorsionSpringBlockEntity>getBlockEntity(new BlockPos(2, 2, 3)).getAngle()))))
+                .thenExecuteAfter(15, () -> assertSpringAngle(helper, 0))
                 .thenSucceed();
+    }
+    private static void assertSpringAngle(final GameTestHelper helper, final int expected) {
+        final BlockPos pos = new BlockPos(2, 2, 3);
+        final double angle = Math.abs(getBlockEntity(helper, pos, TorsionSpringBlockEntity.class).getAngle());
+        if (angle != expected) {
+            throw new GameTestAssertPosException("Expected %d degrees, got %.0f".formatted(expected, angle),
+                    helper.absolutePos(pos), pos, helper.getTick());
+        }
     }
 }

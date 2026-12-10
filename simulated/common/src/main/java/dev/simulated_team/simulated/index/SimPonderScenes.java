@@ -11,11 +11,10 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class SimPonderScenes {
     public static void register(final PonderSceneRegistrationHelper<ResourceLocation> registry) {
-        final PonderSceneRegistrationHelper<ItemProviderEntry<?, ?>> helper = registry.withKeyFunction(DeferredHolder::getId);
+        final PonderSceneRegistrationHelper<ItemProviderEntry<?>> helper = registry.withKeyFunction(ItemProviderEntry::getId);
 
         //PHYSICS
         helper.forComponents(SimBlocks.PHYSICS_ASSEMBLER)
@@ -24,7 +23,7 @@ public class SimPonderScenes {
                 .addStoryBoard("physics_assembler/block_properties", PhysicsAssemblerScenes::physicsAssemblerBlockProperties)
                 .addStoryBoard("physics_assembler/sub_level_splitting", PhysicsAssemblerScenes::physicsAssemblerSubLevelSplitting);
 
-        helper.forComponents(vanillaItemProvider("slime_ball"))
+        registry.forComponents(ResourceLocation.withDefaultNamespace("slime_ball"))
                 .addStoryBoard("physics_assembler/sub_level_splitting", PhysicsAssemblerScenes::physicsAssemblerSubLevelSplitting);
 
         helper.forComponents(SimBlocks.SWIVEL_BEARING)
@@ -102,10 +101,4 @@ public class SimPonderScenes {
 
     }
 
-    private static ItemProviderEntry<Item, Item> vanillaItemProvider(final String id) {
-        return new ItemProviderEntry<>(
-                Simulated.getRegistrate(),
-                DeferredHolder.create(ResourceKey.create(Registries.ITEM, ResourceLocation.withDefaultNamespace(id)))
-        );
-    }
 }

@@ -9,15 +9,16 @@ import dev.simulated_team.simulated.data.advancements.SimAdvancements;
 import dev.simulated_team.simulated.index.SimStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.Mth;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
@@ -63,7 +64,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     public static boolean canPlayerReach(final NameplateBlockEntity be, final Player player) {
-        return getClosestDistance(be, player.getEyePosition()) < player.blockInteractionRange() + 4;
+        return getClosestDistance(be, player.getEyePosition()) < player.getBlockReach() + 4;
     }
 
     @Override
@@ -187,7 +188,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
         }
         final Vec3 v = B.subtract(A);
         final Vec3 u = A.subtract(point);
-        final double t = Math.clamp(-v.dot(u) / v.dot(v), 0, 1);
+        final double t = Mth.clamp(-v.dot(u) / v.dot(v), 0, 1);
         final Vec3 closest = A.add(v.scale(t));
         return point.distanceTo(closest);
     }
@@ -313,8 +314,8 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    protected void write(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(tag, registries, clientPacket);
+    protected void write(final CompoundTag tag, final boolean clientPacket) {
+        super.write(tag, clientPacket);
 
         tag.putInt("TextColor", this.textColor.getId());
         tag.putBoolean("Glow", this.glowing);
@@ -331,8 +332,8 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final CompoundTag tag, final boolean clientPacket) {
+        super.read(tag, clientPacket);
 
         this.textColor = DyeColor.byId(tag.getInt("TextColor"));
         this.glowing = tag.getBoolean("Glow");
@@ -343,7 +344,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
 
         if (tag.contains("ControllerPos")) {
             this.controller = false;
-            this.controllerPos = NbtUtils.readBlockPos(tag, "ControllerPos").get();
+            this.controllerPos = NbtUtils.readBlockPos(tag.getCompound("ControllerPos"));
         } else {
             this.controller = true;
             this.controllerPos = this.getBlockPos();
@@ -364,7 +365,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
         final Direction facing = this.getBlockState().getValue(NameplateBlock.FACING);
         final Vec3i off = facing.getCounterClockWise(Direction.Axis.Y).getNormal();
 
-        final AABB bounds = AABB.encapsulatingFullBlocks(this.getBlockPos(), this.getBlockPos().offset(off.multiply(this.controllerWidth - 1)));
+        final AABB bounds = AABB.of(BoundingBox.fromCorners(this.getBlockPos(), this.getBlockPos().offset(off.multiply(this.controllerWidth - 1))));
         return bounds;
     }
 
@@ -374,7 +375,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    public boolean writeToClipboard(final HolderLookup.@NotNull Provider var1, final CompoundTag tag, final Direction var3) {
+    public boolean writeToClipboard(final CompoundTag tag, final Direction var3) {
         final NameplateBlockEntity controller = this.findController();
 
         tag.putString("StoredName", controller.getName());
@@ -384,7 +385,7 @@ public class NameplateBlockEntity extends SmartBlockEntity implements ClipboardC
     }
 
     @Override
-    public boolean readFromClipboard(final HolderLookup.@NotNull Provider var1, final CompoundTag tag, final Player player, final Direction var4, final boolean simulate) {
+    public boolean readFromClipboard(final CompoundTag tag, final Player player, final Direction var4, final boolean simulate) {
         final NameplateBlockEntity controller = this.findController();
         if (!controller.allowsEditing()) {
             return false;

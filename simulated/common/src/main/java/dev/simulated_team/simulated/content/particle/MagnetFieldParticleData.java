@@ -3,23 +3,21 @@ package dev.simulated_team.simulated.content.particle;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.simibubi.create.foundation.particle.ICustomParticleDataWithSprite;
 import dev.simulated_team.simulated.index.SimParticleTypes;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.particle.ParticleEngine;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
 
-public class MagnetFieldParticleData implements ParticleOptions, ICustomParticleDataWithSprite<MagnetFieldParticleData> {
+public class MagnetFieldParticleData implements ForgeParticleOptions<MagnetFieldParticleData> {
     public static final MapCodec<MagnetFieldParticleData> CODEC = RecordCodecBuilder.mapCodec((i) -> {
         return i.group(Codec.BOOL.fieldOf("negative").forGetter((p) -> {
             return p.negative;
         })).apply(i, MagnetFieldParticleData::new);
     });
-    public static final StreamCodec<ByteBuf, MagnetFieldParticleData> STREAM_CODEC;
+    public static final PacketCodec<ByteBuf, MagnetFieldParticleData> STREAM_CODEC;
     private boolean negative;
 
     public MagnetFieldParticleData(final boolean negative) {
@@ -34,20 +32,20 @@ public class MagnetFieldParticleData implements ParticleOptions, ICustomParticle
         return SimParticleTypes.MAGNET_FIELD.get();
     }
 
-    public MapCodec<MagnetFieldParticleData> getCodec(final ParticleType<MagnetFieldParticleData> type) {
-        return CODEC;
+    public Codec<MagnetFieldParticleData> getCodec(final ParticleType<MagnetFieldParticleData> type) {
+        return CODEC.codec();
     }
 
     public ParticleEngine.SpriteParticleRegistration<MagnetFieldParticleData> getMetaFactory() {
         return MagnetFieldParticle.Factory::new;
     }
 
-    public StreamCodec<? super RegistryFriendlyByteBuf, MagnetFieldParticleData> getStreamCodec() {
+    public PacketCodec<? super FriendlyByteBuf, MagnetFieldParticleData> getStreamCodec() {
         return STREAM_CODEC;
     }
 
     static {
-        STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.BOOL, (p) -> p.negative, MagnetFieldParticleData::new);
+        STREAM_CODEC = PacketCodec.composite(PacketBufferCodecs.BOOL, (p) -> p.negative, MagnetFieldParticleData::new);
     }
 
     public boolean isNegative() {
@@ -56,6 +54,10 @@ public class MagnetFieldParticleData implements ParticleOptions, ICustomParticle
 
     public void setNegative(final boolean negative) {
         this.negative = negative;
+    }
+    @Override
+    public MagnetFieldParticleData options() {
+        return this;
     }
 }
 

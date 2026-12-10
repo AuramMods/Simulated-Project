@@ -30,10 +30,9 @@ import dev.simulated_team.simulated.service.SimConfigService;
 import dev.simulated_team.simulated.util.SimAssemblyHelper;
 import dev.simulated_team.simulated.util.SimMathUtils;
 import dev.simulated_team.simulated.util.assembly.SimAssemblyException;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.simulated_team.simulated.network.PacketChannel;
 import net.createmod.catnip.animation.LerpedFloat;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -290,7 +289,7 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
         final Level level = this.getLevel();
         assert level != null;
         try {
-            VeilPacketManager.tracking(this).sendPacket(new PhysicsAssemblerFlickAndHoldLeverPacket(this.worldPosition, subLevel == null));
+            PacketChannel.tracking(this).sendPacket(new PhysicsAssemblerFlickAndHoldLeverPacket(this.worldPosition, subLevel == null));
 
             if (subLevel instanceof final ServerSubLevel serverSubLevel) {
                 if (DisassemblyPrevention.checkSubLevelForPrimary(level, this.getBlockPos())) {
@@ -318,7 +317,7 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
 
     private void assemblyFailed(final AssemblyException exception) {
         this.lastException = exception;
-        VeilPacketManager.tracking(this).sendPacket(new PhysicsAssemblerFailedPacket(this.worldPosition));
+        PacketChannel.tracking(this).sendPacket(new PhysicsAssemblerFailedPacket(this.worldPosition));
         this.sendData();
     }
 
@@ -372,18 +371,18 @@ public class PhysicsAssemblerBlockEntity extends SmartBlockEntity implements IDi
     }
 
     @Override
-    public void write(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.write(compound, registries, clientPacket);
+    public void write(final CompoundTag compound, final boolean clientPacket) {
+        super.write(compound, clientPacket);
 
-        AssemblyException.write(compound, registries, this.lastException);
+        AssemblyException.write(compound, this.lastException);
         compound.putBoolean("IsPrimary", this.primaryAssembler);
     }
 
     @Override
-    protected void read(final CompoundTag tag, final HolderLookup.Provider registries, final boolean clientPacket) {
-        super.read(tag, registries, clientPacket);
+    protected void read(final CompoundTag tag, final boolean clientPacket) {
+        super.read(tag, clientPacket);
 
-        this.lastException = AssemblyException.read(tag, registries);
+        this.lastException = AssemblyException.read(tag);
         this.primaryAssembler = tag.getBoolean("IsPrimary");
     }
 

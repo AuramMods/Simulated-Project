@@ -8,8 +8,8 @@ import dev.simulated_team.simulated.util.SimCodecUtil;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
 import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
@@ -25,12 +25,12 @@ public class DiagramConfig {
             NoteConfigs.NOTE_CONFIG_CODEC.fieldOf("note").forGetter(DiagramConfig::getNoteConfigs)
     ).apply(instance, DiagramConfig::new));
 
-    public static final StreamCodec<ByteBuf, DiagramConfig> STREAM_CODEC = StreamCodec.composite(
-            ResourceLocation.STREAM_CODEC.apply(ByteBufCodecs.list()), DiagramConfig::enabledForceGroups,
-            ByteBufCodecs.BOOL, DiagramConfig::displayCenterOfMass,
-            ByteBufCodecs.BOOL, DiagramConfig::mergeForces,
-            ByteBufCodecs.DOUBLE, DiagramConfig::yaw,
-            ByteBufCodecs.DOUBLE, DiagramConfig::pitch,
+    public static final PacketCodec<ByteBuf, DiagramConfig> STREAM_CODEC = PacketCodec.composite(
+            PacketBufferCodecs.RESOURCE_LOCATION.apply(PacketBufferCodecs.list()), DiagramConfig::enabledForceGroups,
+            PacketBufferCodecs.BOOL, DiagramConfig::displayCenterOfMass,
+            PacketBufferCodecs.BOOL, DiagramConfig::mergeForces,
+            PacketBufferCodecs.DOUBLE, DiagramConfig::yaw,
+            PacketBufferCodecs.DOUBLE, DiagramConfig::pitch,
             NoteConfigs.NOTE_CONFIG_STREAM_CODEC, DiagramConfig::getNoteConfigs,
             DiagramConfig::new);
 
@@ -117,11 +117,11 @@ public class DiagramConfig {
                         Codec.BOOL.fieldOf("note_active").forGetter(NoteConfigs::isActive)
                 ).apply(i, NoteConfigs::new));
 
-        public static final StreamCodec<ByteBuf, NoteConfigs> NOTE_CONFIG_STREAM_CODEC = StreamCodec.composite(
+        public static final PacketCodec<ByteBuf, NoteConfigs> NOTE_CONFIG_STREAM_CODEC = PacketCodec.composite(
                 SimCodecUtil.BOUNDING_BOX_3D_STREAM_CODEC, NoteConfigs::getNoteScope,
-                ByteBufCodecs.DOUBLE, NoteConfigs::getNoteYaw,
-                ByteBufCodecs.DOUBLE, NoteConfigs::getNotePitch,
-                ByteBufCodecs.BOOL, NoteConfigs::isActive,
+                PacketBufferCodecs.DOUBLE, NoteConfigs::getNoteYaw,
+                PacketBufferCodecs.DOUBLE, NoteConfigs::getNotePitch,
+                PacketBufferCodecs.BOOL, NoteConfigs::isActive,
                 NoteConfigs::new
         );
 

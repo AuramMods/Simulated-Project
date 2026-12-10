@@ -1,26 +1,26 @@
 package dev.simulated_team.simulated.network.packets.contraption_diagram;
 
+import dev.simulated_team.simulated.network.codec.PacketBufferCodecs;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.entities.diagram.DiagramEntity;
-import foundry.veil.api.network.handler.ServerPacketContext;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import dev.simulated_team.simulated.network.ServerPacketContext;
+import net.minecraft.network.FriendlyByteBuf;
+import dev.simulated_team.simulated.network.codec.PacketCodec;
+import dev.simulated_team.simulated.network.SimPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 
 import java.util.UUID;
 
-public record RequestDiagramDataPacket(UUID subLevel) implements CustomPacketPayload {
+public record RequestDiagramDataPacket(UUID subLevel) implements SimPacket {
 
-    public static Type<RequestDiagramDataPacket> TYPE = new Type<>(Simulated.path("request_diagram_data"));
+    public static Type<RequestDiagramDataPacket> TYPE = new Type<>(Simulated.path("request_diagram_data"), RequestDiagramDataPacket.class);
 
-    public static StreamCodec<RegistryFriendlyByteBuf, RequestDiagramDataPacket> CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, RequestDiagramDataPacket::subLevel,
+    public static PacketCodec<FriendlyByteBuf, RequestDiagramDataPacket> CODEC = PacketCodec.composite(
+            PacketBufferCodecs.UUID, RequestDiagramDataPacket::subLevel,
             RequestDiagramDataPacket::new);
 
     public void handle(final ServerPacketContext context) {
@@ -38,7 +38,7 @@ public record RequestDiagramDataPacket(UUID subLevel) implements CustomPacketPay
     }
 
     @Override
-    public Type<? extends CustomPacketPayload> type() {
+    public Type<? extends SimPacket> type() {
         return TYPE;
     }
 }
