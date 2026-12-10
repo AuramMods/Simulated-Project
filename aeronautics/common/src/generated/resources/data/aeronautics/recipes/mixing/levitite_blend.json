@@ -1,6 +1,6 @@
 {
   "type": "create:mixing",
-  "heat_requirement": "heated",
+  "heatRequirement": "heated",
   "ingredients": [
     {
       "item": "aeronautics:end_stone_powder"
@@ -21,15 +21,15 @@
       "item": "create:zinc_nugget"
     },
     {
-      "type": "neoforge:tag",
       "amount": 500,
-      "tag": "forge:water"
+      "fluid": "minecraft:water",
+      "nbt": {}
     }
   ],
   "results": [
     {
       "amount": 500,
-      "item": "aeronautics:levitite_blend"
+      "fluid": "aeronautics:levitite_blend"
     }
   ]
 }
