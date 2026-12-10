@@ -1,0 +1,11 @@
+{
+  "priority": 2000,
+  "title": {
+    "text": {"translate": "offroad.simulated_section.offroad"},
+    "background": "#ff24302c",
+    "color": "#fff0dfad",
+    "secondary_color": "#ffc3c9b4"
+  },
+  "sprite": "offroad:banner",
+  "only_animate_on_hover": true
+}
