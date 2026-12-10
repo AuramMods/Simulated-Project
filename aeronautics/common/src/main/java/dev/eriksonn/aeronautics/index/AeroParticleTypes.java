@@ -12,6 +12,7 @@ import java.util.function.Supplier;
 public enum AeroParticleTypes {
     PROPELLER_AIR_FLOW(PropellerAirParticleData::new),
     HOT_AIR_EMBER(HotAirEmberParticleData::new),
+    BURNER_SMOKE(() -> BurnerSmokeParticleData.INSTANCE),
     LEVITITE_SPARKLE(LevititeSparkleParticleData::new),
     GUST(GustParticleData::new),
     AIR_POOF(() -> AirPoofParticleData.INSTANCE);

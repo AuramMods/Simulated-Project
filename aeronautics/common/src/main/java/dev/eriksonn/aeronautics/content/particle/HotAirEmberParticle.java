@@ -9,11 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 
 public class HotAirEmberParticle extends TextureSheetParticle implements ParticleSubLevelKickable {
-    private final boolean isSoul;
-
-    protected HotAirEmberParticle(final ClientLevel level, final double x, final double y, final double z, final double xSpeed, final double ySpeed, final double zSpeed, final boolean isSoul) {
+    protected HotAirEmberParticle(final ClientLevel level, final double x, final double y, final double z, final double xSpeed, final double ySpeed, final double zSpeed) {
         super(level, x, y, z, xSpeed, ySpeed, zSpeed);
-        this.isSoul = isSoul;
         this.quadSize = 1.0f / 16.0f / 2.0f;
         this.lifetime = 18;
 
@@ -46,42 +43,8 @@ public class HotAirEmberParticle extends TextureSheetParticle implements Particl
     }
 
     public int getLightColor(final float partialTick) {
-        final BlockPos blockpos = new BlockPos((int) this.x, (int) this.y, (int) this.z);
+        final BlockPos blockpos = BlockPos.containing(this.x, this.y, this.z);
         return this.level.isLoaded(blockpos) ? (LevelRenderer.getLightColor(this.level, blockpos) | (15 << 4)) : 0;
-    }
-
-
-    public int getPalettePosition() {
-        return Mth.floor((1.0f - (float) this.age / this.lifetime) * 7);
-    }
-
-
-    @Override
-    protected float getU0() {
-        return super.getU0() + (this.getPalettePosition() / 7.0f) * this.getSpriteWidth();
-    }
-
-    @Override
-    protected float getU1() {
-        return super.getU0() + this.getSpriteWidth() / 7.0f + (this.getPalettePosition() / 7.0f) * this.getSpriteWidth();
-    }
-
-    private float getSpriteWidth() {
-        return super.getU1() - super.getU0();
-    }
-
-    @Override
-    protected float getV0() {
-        return super.getV0() + this.getSpritePixelHeight() * (this.isSoul ? 1.0f: 0.0f);
-    }
-
-    @Override
-    protected float getV1() {
-        return super.getV0() + this.getSpritePixelHeight() * (this.isSoul ? 2.0f: 1.0f);
-    }
-
-    private float getSpritePixelHeight() {
-        return (super.getV1() - super.getV0()) / 2.0f;
     }
 
     @Override
@@ -103,8 +66,8 @@ public class HotAirEmberParticle extends TextureSheetParticle implements Particl
 
         public Particle createParticle(final HotAirEmberParticleData data, final ClientLevel worldIn, final double x, final double y, final double z,
                                        final double xSpeed, final double ySpeed, final double zSpeed) {
-            final HotAirEmberParticle particle = new HotAirEmberParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed, data.isSoul);
-            particle.setSprite(this.spriteSet.get(0, 1));
+            final HotAirEmberParticle particle = new HotAirEmberParticle(worldIn, x, y, z, xSpeed, ySpeed, zSpeed);
+            particle.setSprite(this.spriteSet.get(data.isSoul ? 1 : 0, 1));
             return particle;
         }
     }

@@ -61,19 +61,13 @@ def flow(path, size, colors, frames=16, opacity=255):
 
 
 def heat_and_noise():
-    palette = Image.new("RGBA", (7, 2))
-    palette.putdata([
-        (44, 15, 9, 255), (107, 35, 8, 255), (168, 55, 10, 255), (227, 97, 19, 255),
-        (253, 151, 41, 255), (255, 203, 96, 255), (255, 246, 203, 255),
-        (13, 31, 48, 255), (20, 51, 80, 255), (16, 82, 121, 255), (25, 120, 158, 255),
-        (42, 165, 198, 255), (108, 225, 233, 255), (214, 252, 240, 255),
-    ])
-    save("effects/fire_palette", palette, {"texture": {"blur": True}})
-    ember = Image.new("RGBA", (16, 16))
-    draw = ImageDraw.Draw(ember)
-    draw.polygon([(8, 1), (12, 7), (8, 14), (5, 8)], fill="#e5661b")
-    draw.polygon([(8, 5), (10, 8), (8, 12), (7, 8)], fill="#ffdb77")
-    save("particle/hot_air_ember", ember)
+    for name, edge, core in (("hot_air_ember", "#e5661b", "#ffdb77"),
+                             ("soul_air_ember", "#259cc6", "#b8f8ff")):
+        ember = Image.new("RGBA", (16, 16))
+        draw = ImageDraw.Draw(ember)
+        draw.polygon([(8, 1), (12, 7), (8, 14), (5, 8)], fill=edge)
+        draw.polygon([(8, 5), (10, 8), (8, 12), (7, 8)], fill=core)
+        save(f"particle/{name}", ember)
 
     heat = Image.new("RGBA", (16, 16))
     for y in range(16):
@@ -121,9 +115,10 @@ def particles():
 
     for name, frames in (
         ("air_poof", [f"minecraft:generic_{frame}" for frame in range(7, -1, -1)]),
+        ("burner_smoke", [f"minecraft:generic_{frame}" for frame in range(7, -1, -1)]),
         ("propeller_air_flow", [f"minecraft:generic_{frame}" for frame in range(7, -1, -1)]),
         ("gust", [f"aeronautics:gust_{frame}" for frame in range(3)]),
-        ("hot_air_ember", ["aeronautics:hot_air_ember"]),
+        ("hot_air_ember", ["aeronautics:hot_air_ember", "aeronautics:soul_air_ember"]),
         ("levitite_sparkle", [f"aeronautics:levitite{frame}" for frame in range(1, 9)]),
         ("levitite_splash", [f"aeronautics:levitite_splash{frame}" for frame in range(1, 5)]),
     ):

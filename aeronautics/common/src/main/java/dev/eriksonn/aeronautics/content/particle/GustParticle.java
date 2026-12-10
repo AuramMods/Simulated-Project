@@ -13,19 +13,19 @@ import org.joml.Vector3f;
 
 public class GustParticle extends TextureSheetParticle implements ParticleSubLevelKickable {
 
-	private static final float FPS = 16.0f;
-	private static final float FRAMES = 8.0f;
-
+	private final SpriteSet sprites;
 	private final Quaternionf orientation;
 	private final Quaternionf renderOrientation = new Quaternionf();
 	private final Quaternionf subLevelOrientation = new Quaternionf();
 
-	protected GustParticle(final ClientLevel level, final double x, final double y, final double z, final Quaternionf orientation) {
+	protected GustParticle(final ClientLevel level, final double x, final double y, final double z, final Quaternionf orientation, final SpriteSet sprites) {
 		super(level, x, y, z);
 		this.orientation = orientation.normalize();
+		this.sprites = sprites;
 		this.quadSize = 2;
-		this.lifetime = (int) (FRAMES / FPS * 20) - 1;
+		this.lifetime = 9;
 		this.alpha = 0.25f;
+		this.setSpriteFromAge(sprites);
 	}
 
 	@Override
@@ -68,36 +68,9 @@ public class GustParticle extends TextureSheetParticle implements ParticleSubLev
 	}
 
 	@Override
-	protected float getU0() {
-		float offset = getFrameOffset(this.getFrame());
-		return super.getU0() + offset;
-	}
-
-	@Override
-	protected float getU1() {
-		float offset = getFrameOffset((this.getFrame() + 1));
-		return super.getU0() + offset;
-	}
-
-	private float getFrameOffset(int frame) {
-		float width = this.sprite.getU1() - this.sprite.getU0();
-		float frameWidth = width / FRAMES;
-		return frameWidth * frame;
-	}
-
-	private int getFrame() {
-		final float age = this.age / 20f;
-		return (int) (age * FPS);
-	}
-
-	@Override
-	public void pickSprite(final SpriteSet sprite) {
-		super.pickSprite(sprite);
-	}
-
-	@Override
 	public void tick() {
 		super.tick();
+		this.setSpriteFromAge(this.sprites);
 	}
 
 	@Override
@@ -124,9 +97,7 @@ public class GustParticle extends TextureSheetParticle implements ParticleSubLev
 
 		public Particle createParticle(final GustParticleData data, final ClientLevel worldIn, final double x, final double y, final double z,
 									   final double xSpeed, final double ySpeed, final double zSpeed) {
-			final GustParticle particle = new GustParticle(worldIn, x, y, z, data.orientation());
-			particle.setSprite(this.spriteSet.get(worldIn.random));
-			return particle;
+			return new GustParticle(worldIn, x, y, z, data.orientation(), this.spriteSet);
 		}
 
 	}

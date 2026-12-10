@@ -13,6 +13,7 @@ import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.Balloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.ServerBalloon;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.lifting_gas.LiftingGasType;
 import dev.eriksonn.aeronautics.content.blocks.hot_air.BlockEntityLiftingGasProvider;
+import dev.eriksonn.aeronautics.content.particle.BurnerSmokeParticleData;
 import dev.eriksonn.aeronautics.content.particle.HotAirEmberParticleData;
 import dev.eriksonn.aeronautics.data.AeroLang;
 import dev.eriksonn.aeronautics.index.AeroLiftingGasTypes;
@@ -22,7 +23,6 @@ import net.createmod.catnip.math.AngleHelper;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -50,8 +50,6 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
     protected boolean powered;
     protected int signalStrength;
     protected ScrollValueBehaviour hotAirAmountBehaviour;
-    protected double lastRenderTime;
-    protected double renderTime;
     protected LerpedFloat intensity = LerpedFloat.linear();
     private int maxCapacity;
     private int ticksSinceSync;
@@ -155,22 +153,19 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
         this.intensity.chase(intensityGoal, 0.1, LerpedFloat.Chaser.EXP);
         this.intensity.tickChaser();
 
-        this.lastRenderTime = this.renderTime;
-        this.renderTime += (1.0 / 20.0) * (1.0 + (this.intensity.getValue() * this.intensity.getValue() * 1.8));
-
         this.renderHandler.targetFromRedstoneSignal(this.signalStrength);
         this.renderHandler.tick();
         if (this.isVirtual())
             return;
 
         // client particles & sounds
-        double particleProbability = 0.4D * Math.sqrt(this.getGasOutput() / this.maxCapacity);
+        final double particleProbability = 0.4D * Math.sqrt(this.getGasOutput() / this.maxCapacity);
         final BlockPos pos = this.getBlockPos();
         final RandomSource random = this.level.getRandom();
         final double speed = this.signalStrength / 15.0f;
 
         if (particleProbability > random.nextFloat()) {
-            this.level.addAlwaysVisibleParticle(ParticleTypes.LARGE_SMOKE, true,
+            this.level.addAlwaysVisibleParticle(BurnerSmokeParticleData.INSTANCE, true,
                     pos.getX() + 0.5 + random.nextDouble() / 5.0 * (random.nextBoolean() ? 1 : -1),
                     pos.getY() + (random.nextDouble() + random.nextDouble()) * 0.5 + 0.56,
                     pos.getZ() + 0.5 + random.nextDouble() / 5.0 * (random.nextBoolean() ? 1 : -1), 0.0D, speed * speed * 0.3, 0.0D);
@@ -180,15 +175,6 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
             this.level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5,
                     pos.getZ() + 0.5, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS,
                     0.25F + random.nextFloat() * .25f, random.nextFloat() * 0.7F + 0.6F, false);
-        }
-
-        particleProbability /= 5;
-        if (particleProbability > random.nextFloat()) {
-            for (int i = 0; i < random.nextInt(1) + 1; ++i) {
-                this.level.addParticle(ParticleTypes.LAVA, pos.getX() + 0.5,
-                        pos.getY() + 0.5, pos.getZ() + 0.5,
-                        random.nextFloat() / 2.0F, 5.0E-5D, random.nextFloat() / 2.0F);
-            }
         }
 
         if (random.nextFloat() < 0.5f * this.intensity.getValue()) {
@@ -311,10 +297,6 @@ public class HotAirBurnerBlockEntity extends SmartBlockEntity
 
     protected float getFlameIntensity(final float partialTicks) {
         return this.intensity.getValue(partialTicks);
-    }
-
-    public float getTimeOffset() {
-        return (this.getBlockPos().hashCode() % 10);
     }
 
     public LerpedFloat getClientIntensity() {
