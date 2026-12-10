@@ -1,5 +1,6 @@
 package dev.eriksonn.aeronautics.mixin.levitite;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.eriksonn.aeronautics.content.components.Levitating;
 import dev.eriksonn.aeronautics.index.AeroDataComponents;
 import net.createmod.catnip.math.VecHelper;
@@ -13,9 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 
 @Mixin(ItemEntity.class)
 public abstract class ItemEntityMixin extends Entity {
@@ -25,9 +24,10 @@ public abstract class ItemEntityMixin extends Entity {
 
     @Shadow public abstract ItemStack getItem();
 
-    @ModifyConstant(method = "tick", constant = @Constant(doubleValue = -0.04d))
-    private double aeronautics$levitatingGravity(final double gravity) {
-        return AeroDataComponents.LEVITATING.has(this.getItem()) ? 0.0d : gravity;
+    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/item/ItemEntity;isNoGravity()Z"))
+    private boolean aeronautics$levitatingGravity(final boolean noGravity) {
+        return noGravity || AeroDataComponents.LEVITATING.has(this.getItem());
     }
 
     @ModifyArg(method = "tick", index = 1, at = @At(value = "INVOKE",
