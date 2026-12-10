@@ -26,6 +26,10 @@ AuramCore 1.0.319 includes `WindmillWeatherMixin`, `DeployerWorkMixin`, `PressWo
 3. Compare the candidate's methods with the calls in `SimAssemblyHelper` and `PropellerActorBehaviour`. The former reads Sable plot chunks and moves glued blocks. The latter applies propeller behavior to a physics body. Port any missing methods at those call sites or in the physics dependency. Repeat the moving-body test after each change.
 4. Repeat the client test with Auram's EntityCulling 1.9.5. The candidate lists EntityCulling as incompatible. Watch the moving body and its block entities from behind a wall, then reveal them and ride the body. If it fails, repeat with only EntityCulling toggled in the test copy. Record the actual failure and fix or narrow the interaction before declaring full-pack support.
 
+### Dedicated-server baseline
+
+On Apple Silicon, the Sable `2.0.5-port.1` jar built from the pinned source loaded its ARM64 Rapier library on Forge 47.4.10 under Java 17.0.17. The server used Auram's Create 6.0.8 jar and Veil 1.0.0.296. In a disposable world, place an obsidian platform at Y=64 and assemble a 2×2×2 stone body from Y=75 with `sable assemble area`. Use `sable forceload add @e` to keep the body loaded. Run `sable info @e` before and after `save-all flush`, shutdown, and restart. The test preserved body UUID `d2f6c30a-5579-4788-a344-72a730adf3b9`, mass 16.0, and resting Y=65.9974. The Sable jar tested had SHA-256 `6be1184f6db8e7f901a12f9041d4918536e34a09ed43fe49176f303a0c5ddf29`.
+
 ## Port the loader and gameplay in dependency order
 
 | Work | Implementation | Demonstrate it |
