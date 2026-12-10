@@ -14,7 +14,7 @@ public final class EndSeaFadeTransformer {
             """;
     private static final String FADE = """
                 if (EndSeaCameraY != 0.0) {
-                    float depth = -dot((ModelViewMat * vec4(pos, 0.0)).xyz, SimulatedEndSeaUp) - EndSeaCameraY;
+                    float depth = -dot((ModelViewMat * vec4(Position + ChunkOffset, 0.0)).xyz, SimulatedEndSeaUp) - EndSeaCameraY;
                     vertexColor.rgb = mix(vertexColor.rgb, vec3(0.172, 0.156, 0.218), clamp(depth / 30.0, 0.0, 1.0));
                 }
             """;
