@@ -10,7 +10,9 @@
   ],
   "mixins": [
     "compatibility.AuramAdaptRayTraceMixin",
+    "compatibility.EnderIOBlockReachMixin",
     "compatibility.LeavesBeGonePlotMixin",
+    "compatibility.SableBlockReachMixin",
     "compatibility.SableDatapackSyncMixin",
     "harvesters.BlockBreakingTileEntityMixin",
     "harvesters.SableHarvesterMixin",
