@@ -6,7 +6,6 @@ import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
 import dev.simulated_team.simulated.network.ClientPacketContext;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import dev.simulated_team.simulated.network.codec.PacketCodec;
@@ -66,8 +65,7 @@ public record ClientboundRopeDataPacket(int interpolationTick, BlockPos ownerPos
     }
 
     public void handle(final ClientPacketContext context) {
-        final LocalPlayer player = context.player();
-        final Level level = player.level();
+        final Level level = context.level();
 
         final BlockEntity blockEntity = level.getBlockEntity(this.ownerPos);
 

@@ -21,4 +21,7 @@ legacyForge {
         }
     }
     runs.data.programArguments.addAll '--existing-mod', 'simulated'
+    simulatedProject.forgeMixinConfigs.each {
+        runs.data.programArguments.addAll '--mixin.config', it
+    }
 }

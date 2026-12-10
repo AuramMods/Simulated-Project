@@ -13,6 +13,7 @@ def mixinConfigs = [
     "${modId}.mixins.json",
     "${modId}-forge.mixins.json"
 ]
+ext.forgeMixinConfigs = mixinConfigs
 
 base {
     archivesName = "${modId}-forge-${minecraft_version}"
@@ -40,6 +41,7 @@ legacyForge {
                     '--output', generatedResources.absolutePath,
                     '--existing', commonResources.absolutePath,
                     '--existing-mod', 'create'
+            mixinConfigs.each { programArguments.addAll '--mixin.config', it }
         }
     }
 }

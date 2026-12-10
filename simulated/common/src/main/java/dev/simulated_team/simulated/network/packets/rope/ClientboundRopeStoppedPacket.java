@@ -6,7 +6,6 @@ import dev.simulated_team.simulated.Simulated;
 import dev.simulated_team.simulated.content.blocks.rope.RopeStrandHolderBehavior;
 import dev.simulated_team.simulated.network.ClientPacketContext;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import dev.simulated_team.simulated.network.codec.PacketCodec;
 import dev.simulated_team.simulated.network.SimPacket;
@@ -18,8 +17,7 @@ public record ClientboundRopeStoppedPacket(BlockPos ownerPos) implements SimPack
     public static Type<ClientboundRopeStoppedPacket> TYPE = new Type<>(Simulated.path("rope_stopped"), ClientboundRopeStoppedPacket.class);
 
     public void handle(final ClientPacketContext context) {
-        final LocalPlayer player = context.player();
-        final Level level = player.level();
+        final Level level = context.level();
 
         final BlockEntity blockEntity = level.getBlockEntity(this.ownerPos);
 

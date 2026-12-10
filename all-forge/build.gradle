@@ -8,6 +8,7 @@ apply from: rootProject.file('gradle/forge-runtime.gradle')
 def modules = ['simulated', 'aeronautics', 'offroad']
 
 modules.each { evaluationDependsOn(":${it}:forge") }
+def mixinConfigs = modules.collectMany { project(":${it}:forge").forgeMixinConfigs }
 
 legacyForge {
     modules.each { id ->
@@ -19,6 +20,10 @@ legacyForge {
     }
 
     runs {
+        // Development runs load source sets directly, without the jars' MixinConfigs attribute.
+        configureEach {
+            mixinConfigs.each { programArguments.addAll '--mixin.config', it }
+        }
         client {
             client()
             gameDirectory = project.file('runs/client')

@@ -54,7 +54,7 @@ public final class PacketChannel {
     public <T extends SimPacket> void registerClientbound(SimPacket.Type<T> type,
             PacketCodec<? super FriendlyByteBuf, T> codec, BiConsumer<T, ClientPacketContext> handler) {
         register(type, codec, NetworkDirection.PLAY_TO_CLIENT, (packet, context) ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientPacketContext.handle(packet, handler)));
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientDispatch.handle(packet, handler)));
     }
 
     private <T extends SimPacket> void register(SimPacket.Type<T> type, PacketCodec<? super FriendlyByteBuf, T> codec,
@@ -109,6 +109,15 @@ public final class PacketChannel {
                 CHANNELS.get(packet.type().id().getNamespace()).channel.send(target, packet);
             }
         };
+    }
+
+    private static final class ClientDispatch {
+        static <T extends SimPacket> void handle(final T packet, final BiConsumer<T, ClientPacketContext> handler) {
+            final net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+            if (client.player != null && client.level != null) {
+                handler.accept(packet, new ClientPacketContext(client.player, client.level));
+            }
+        }
     }
 
     @FunctionalInterface
