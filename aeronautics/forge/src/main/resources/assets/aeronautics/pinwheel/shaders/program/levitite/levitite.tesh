@@ -1,0 +1,64 @@
+#include aeronautics:levitite_motion
+
+layout(quads) in;
+
+uniform sampler2D Noise;
+uniform mat4 ProjMat;
+uniform mat4 ModelViewMat;
+uniform float time;
+uniform int onSublevel;
+uniform int layerIndex;
+uniform float gravityStrength;
+
+in PatchData {
+    vec4 lightColor;
+    vec2 uv;
+    float fogDistance;
+} patchVertex[];
+
+out CrystalSurface {
+    vec4 lightColor;
+    vec2 uv;
+    float fogDistance;
+    float shimmer;
+    float ghostWeight;
+} surface;
+
+vec4 interpolateFace(vec4 a, vec4 b, vec4 c, vec4 d) {
+    return mix(mix(a, b, gl_TessCoord.x), mix(d, c, gl_TessCoord.x), gl_TessCoord.y);
+}
+
+void main() {
+    vec4 packedUvAndDistance = interpolateFace(
+        vec4(patchVertex[0].uv, patchVertex[0].fogDistance, 0.0),
+        vec4(patchVertex[1].uv, patchVertex[1].fogDistance, 0.0),
+        vec4(patchVertex[2].uv, patchVertex[2].fogDistance, 0.0),
+        vec4(patchVertex[3].uv, patchVertex[3].fogDistance, 0.0));
+    surface.uv = packedUvAndDistance.xy;
+    surface.fogDistance = packedUvAndDistance.z;
+    surface.lightColor = interpolateFace(patchVertex[0].lightColor, patchVertex[1].lightColor,
+                                         patchVertex[2].lightColor, patchVertex[3].lightColor);
+
+    vec3 position = interpolateFace(gl_in[0].gl_Position, gl_in[1].gl_Position,
+                                    gl_in[2].gl_Position, gl_in[3].gl_Position).xyz;
+    vec3 local = position - offset;
+    vec3 textureSpace = onSublevel > 0 ? currentOrientation * local + sublevelPosition : local;
+    vec2 grain = fract(textureSpace.xz * 0.089 + textureSpace.y * vec2(0.041, -0.072));
+    vec3 wavering = texture(Noise, fract(grain + time * vec2(0.0017, -0.0013))).rgb - 0.5;
+    surface.shimmer = wavering.r;
+    surface.ghostWeight = 0.0;
+
+    if (onSublevel > 0 && layerIndex != 0) {
+        vec3 velocity = crystalVelocity(position);
+        float motion = crystalMotion(velocity);
+        float gravity = clamp(gravityStrength * 0.15, 0.0, 1.0);
+        vec3 trail = velocity / max(0.05, length(velocity));
+        vec3 drag = crystalDrag(velocity, motion);
+        position += float(layerIndex) * motion * (0.15 * trail + 0.02 * clamp(drag, -3.0, 3.0));
+        position += wavering * (0.28 * motion * gravity);
+        surface.ghostWeight = gravity * motion;
+    }
+
+    gl_Position = ProjMat * ModelViewMat * vec4(position, 1.0);
+    gl_Position.z -= 0.00001 * gl_Position.w;
+}

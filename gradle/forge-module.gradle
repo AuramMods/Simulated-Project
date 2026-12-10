@@ -83,17 +83,9 @@ processResources {
         filter { line -> line.replace('"loader": "neoforge:obj"', '"loader": "forge:obj"') }
     }
 
-    filesMatching([
-        'assets/aeronautics/pinwheel/shaders/program/levitite/levitite.vsh',
-        'assets/simulated/pinwheel/shaders/program/rope/rope.vsh'
-    ]) {
+    filesMatching('assets/simulated/pinwheel/shaders/program/rope/rope.vsh') {
         filter { line -> line == '#include veil:light'
                 ? '#include veil:light\n#include simulated:block_light' : line }
-    }
-    filesMatching('assets/aeronautics/pinwheel/shaders/program/levitite/levitite.fsh') {
-        filter { line -> line.replace('#include veil:color', '#include veil:color_utilities')
-                .replace('rgb2hsv(', 'rgbToHsv(')
-                .replace('hsv2rgb(', 'hsvToRgb(') }
     }
     filesMatching('assets/simulated/pinwheel/shaders/program/end_sea.vsh') {
         filter { line -> line == '#veil:buffer veil:camera VeilCamera' ? '#include veil:camera' : line }

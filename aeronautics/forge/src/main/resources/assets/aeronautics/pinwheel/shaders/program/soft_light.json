@@ -1,4 +1,4 @@
 {
-  "vertex": "veil:blit_screen",
+  "vertex": "aeronautics:soft_light",
   "fragment": "aeronautics:soft_light"
 }
