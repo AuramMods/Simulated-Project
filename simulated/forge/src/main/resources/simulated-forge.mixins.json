@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "client": [
+    "compatibility.ContraptionBlockSoundMixin",
     "compatibility.GlueGameRendererMixin",
     "compatibility.GlueOutlineMixin",
     "compatibility.GlueOutlineParamsAccessor",
