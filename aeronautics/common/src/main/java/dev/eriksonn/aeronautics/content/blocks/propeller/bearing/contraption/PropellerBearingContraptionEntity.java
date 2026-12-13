@@ -11,6 +11,9 @@ import dev.simulated_team.simulated.util.SimMathUtils;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,6 +25,23 @@ import org.joml.Quaternionf;
 import static net.createmod.catnip.math.AngleHelper.angleLerp;
 
 public class PropellerBearingContraptionEntity extends ControlledContraptionEntity {
+    private static final EntityDataAccessor<Float> SHAFT_RPM = SynchedEntityData.defineId(
+            PropellerBearingContraptionEntity.class, EntityDataSerializers.FLOAT);
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(SHAFT_RPM, 0f);
+    }
+
+    public float getShaftRpm() {
+        return this.entityData.get(SHAFT_RPM);
+    }
+
+    public void setShaftRpm(float speed) {
+        this.entityData.set(SHAFT_RPM, speed);
+    }
+
     @Override
     protected float getEyeHeight(final net.minecraft.world.entity.Pose pose, final net.minecraft.world.entity.EntityDimensions dimensions) {
         return 0.0f;
@@ -91,8 +111,9 @@ public class PropellerBearingContraptionEntity extends ControlledContraptionEnti
     @Override
     @OnlyIn(Dist.CLIENT)
     public void applyLocalTransforms(final PoseStack poseStack, final float partialTicks) {
-        //super.applyLocalTransforms(PoseStack, partialTicks);
-        final float angle = this.getAngle(partialTicks);
+        final PropellerBearingBlockEntity bearing = this.getBearingEntity();
+        final float angle = bearing != null && bearing.getMovedContraption() == this
+                ? bearing.getRenderAngle(partialTicks) : this.getAngle(partialTicks);
         final Direction.Axis axis = this.getRotationAxis();
         Vec3 normal = new Vec3(this.direction.getStepX(), this.direction.getStepY(), this.direction.getStepZ());
         normal = normal.scale(12 / 16.0);

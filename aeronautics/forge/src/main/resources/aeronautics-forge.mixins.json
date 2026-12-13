@@ -8,6 +8,8 @@
   ],
   "client": [
     "BlockRenderDispatcherMixin",
+    "PropellerRenderLightMixin",
+    "PropellerVisualLightMixin",
     "ForgeRenderTypeStageHandlerMixin",
     "RenderTypeAccessor",
     "VeilImGuiImplMixin"

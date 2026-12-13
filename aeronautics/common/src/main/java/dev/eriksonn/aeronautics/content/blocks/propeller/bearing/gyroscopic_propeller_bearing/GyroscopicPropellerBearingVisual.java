@@ -58,7 +58,7 @@ public class GyroscopicPropellerBearingVisual extends OrientedRotatingVisual<Gyr
 
     @Override
     public void beginFrame(final Context ctx) {
-        final float interpolatedAngle = this.blockEntity.getInterpolatedAngle(ctx.partialTick() - 1.0F);
+        final float interpolatedAngle = this.blockEntity.getRenderAngle(ctx.partialTick());
         this.topInstance.setIdentityTransform();
         this.topInstance.translate(getVisualPosition());
 

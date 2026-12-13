@@ -37,7 +37,7 @@ public class PropellerBearingRenderer extends KineticBlockEntityRenderer<Propell
         PartialModel top = AeroPartialModels.BEARING_PLATE;
         SuperByteBuffer superBuffer = CachedBuffers.partial(top, be.getBlockState());
 
-        float interpolatedAngle = be.getInterpolatedAngle(partialTicks - 1);
+        float interpolatedAngle = be.getRenderAngle(partialTicks);
         kineticRotationTransform(superBuffer, be, facing.getAxis(), (float) (interpolatedAngle / 180 * Math.PI), light);
 
         if (facing.getAxis()

@@ -271,6 +271,13 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
         return Mth.lerp(partialTicks, this.angle, this.angle + this.getAngularSpeed());
     }
 
+    public float getRenderAngle(final float partialTick) {
+        if (this.isVirtual() || this.disassemblySlowdown) {
+            return this.getInterpolatedAngle(partialTick - 1);
+        }
+        return Mth.rotLerp(partialTick, this.prevAngle, this.angle);
+    }
+
     public float getAngularSpeed() {
         float speed = this.getRotationSpeed();
 
@@ -287,14 +294,20 @@ public class PropellerBearingBlockEntity extends MechanicalBearingBlockEntity im
     }
 
     private void updateRotationSpeed() {
-        float nextSpeed = convertToAngular(this.getSpeed());
+        float shaftRpm = this.getSpeed();
+        final PropellerBearingContraptionEntity rotor = this.getMovedContraption();
+        if (rotor != null) {
+            // Entity tracking also reaches viewers outside the bearing's storage plot.
+            if (this.level.isClientSide) {
+                shaftRpm = rotor.getShaftRpm();
+            } else {
+                rotor.setShaftRpm(shaftRpm);
+            }
+        }
+        final float nextSpeed = convertToAngular(shaftRpm);
         if (this.isVirtual()) {
             this.setRotationSpeed(nextSpeed);
         }
-        if (this.getSpeed() == 0) {
-            nextSpeed = 0;
-        }
-
         if (this.totalSailPower > 0) {
             //Larger propellers accelerate slower
             this.setRotationSpeed(Mth.lerp(0.4f / (float) Math.sqrt(this.totalSailPower), this.getRotationSpeed(), nextSpeed));

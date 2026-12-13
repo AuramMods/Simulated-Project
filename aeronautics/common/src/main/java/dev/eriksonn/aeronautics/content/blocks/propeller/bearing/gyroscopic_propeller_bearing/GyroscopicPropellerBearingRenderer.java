@@ -48,7 +48,7 @@ public class GyroscopicPropellerBearingRenderer extends KineticBlockEntityRender
         superBuffer.rotateCentered(tiltQuat);
         superBuffer.translate(normal.scale(-4 / 16f));
 
-        final float interpolatedAngle = be.getInterpolatedAngle(partialTicks - 1);
+        final float interpolatedAngle = be.getRenderAngle(partialTicks);
         kineticRotationTransform(superBuffer, be, facing.getAxis(), (float) (interpolatedAngle / 180 * Math.PI), light);
 
         if (facing.getAxis()

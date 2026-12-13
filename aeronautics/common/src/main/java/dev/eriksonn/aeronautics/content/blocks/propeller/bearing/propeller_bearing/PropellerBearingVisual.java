@@ -36,7 +36,7 @@ public class PropellerBearingVisual extends OrientedRotatingVisual<PropellerBear
 
     @Override
     public void beginFrame(final Context ctx) {
-        final float interpolatedAngle = this.blockEntity.getInterpolatedAngle(ctx.partialTick() - 1.0F);
+        final float interpolatedAngle = this.blockEntity.getRenderAngle(ctx.partialTick());
         final Quaternionf rot = this.rotationAxis.rotationDegrees(interpolatedAngle);
         rot.mul(this.blockOrientation);
         this.topInstance.rotation(rot).setChanged();
