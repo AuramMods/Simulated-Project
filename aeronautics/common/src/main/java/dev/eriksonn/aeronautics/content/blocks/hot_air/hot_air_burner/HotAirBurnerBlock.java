@@ -50,6 +50,7 @@ public class HotAirBurnerBlock extends Block implements IBE<HotAirBurnerBlockEnt
 
     public HotAirBurnerBlock(final Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(POWERED, false));
     }
 
     public static int getLightPower(final BlockState state) {
