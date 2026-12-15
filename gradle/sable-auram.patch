@@ -276,3 +276,72 @@ index 0000000..3a1ac4a
 +        assertTrue(advance > 0.0 && advance < 0.5, "Sampling clock jumped by " + advance);
 +    }
 +}
+diff --git a/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline.java b/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline.java
+--- a/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline.java
++++ b/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsPipeline.java
+@@ -146,4 +146,4 @@
+     public void prePhysicsTicks() {
+         final double timeStep = 1.0 / 20.0;
+-        Rapier3D.tick(this.scene.handle(), timeStep);
++        Rapier3D.tick(this.scene.terrainHandle(), timeStep);
+     }
+@@ -157,5 +157,5 @@
+     public void physicsTick(final double timeStep) {
+         this.updateContraptionPoses();
+-        Rapier3D.step(this.scene.handle(), timeStep);
++        this.scene.step(timeStep);
+
+         for (final PhysicsPipelineBody queuedWakeUp : this.queuedWakeUps) {
+@@ -364,3 +364,3 @@
+         if (plot != null && uploadDataIfGlobal) id = Rapier3D.getID(((ServerSubLevel) plot.getSubLevel()));
+-        Rapier3D.addChunk(this.scene.handle(), x, y, z, array, global, id);
++        Rapier3D.addChunk(this.scene.terrainHandle(), x, y, z, array, global, id);
+     }
+@@ -372,3 +372,3 @@
+     public void handleChunkSectionRemoval(final int x, final int y, final int z) {
+-        Rapier3D.removeChunk(this.scene.handle(), x, y, z, !SubLevelContainer.getContainer(this.level).inBounds(x, z));
++        Rapier3D.removeChunk(this.scene.terrainHandle(), x, y, z, !SubLevelContainer.getContainer(this.level).inBounds(x, z));
+     }
+@@ -397,3 +397,3 @@
+             final int colliderValue = colliderData == null ? 0 : colliderData.handle() + 1;
+-            Rapier3D.changeBlock(this.scene.handle(), pos.getX(), pos.getY(), pos.getZ(), packBlockState(state, colliderValue));
++            Rapier3D.changeBlock(this.scene.terrainHandle(), pos.getX(), pos.getY(), pos.getZ(), packBlockState(state, colliderValue));
+         }
+@@ -405,3 +405,3 @@
+         final int colliderValue = colliderData == null ? 0 : colliderData.handle() + 1;
+-        Rapier3D.changeBlock(this.scene.handle(), x, y, z, packBlockState(state, colliderValue));
++        Rapier3D.changeBlock(this.scene.terrainHandle(), x, y, z, packBlockState(state, colliderValue));
+     }
+@@ -645,5 +645,5 @@
+         final Vector3d globalPointB = new Vector3d();
+
+-        final double[] collisions = Rapier3D.clearCollisions(this.scene.handle());
++        final double[] collisions = Rapier3D.clearCollisions(this.scene.terrainHandle());
+
+         final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+diff --git a/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsScene.java b/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsScene.java
+--- a/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsScene.java
++++ b/sable_rapier/src/main/java/dev/ryanhcode/sable/physics/impl/rapier/RapierPhysicsScene.java
+@@ -9,3 +9,5 @@
+ public final class RapierPhysicsScene {
+     private final long handle;
++    private boolean dynamicsPossible;
++    private double lastStepSeconds = Double.NaN;
+
+@@ -19,4 +21,16 @@
+     long handle() {
++        this.dynamicsPossible = true;
+         return this.handle;
+     }
++
++    long terrainHandle() {
++        return this.handle;
++    }
++
++    void step(final double timeStep) {
++        if (this.dynamicsPossible || this.lastStepSeconds != timeStep) {
++            Rapier3D.step(this.handle, timeStep);
++            this.lastStepSeconds = timeStep;
++        }
++    }
+ }
